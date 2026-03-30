@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lighter — Reference List Services</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #fff;
+    color: #000;
+  }
+
+  .container {
+    display: flex;
+    height: 100vh;
+  }
+
+  .pane {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px 28px 120px;
+    line-height: 1.75;
+    font-size: 14px;
+  }
+
+  .pane-left { border-right: 1px solid #ddd; }
+
+  h1 { font-size: 18px; margin-bottom: 2px; }
+  .subtitle { font-style: italic; color: #888; margin-bottom: 16px; font-size: 12px; }
+
+  .content h3 {
+    font-size: 15px;
+    margin: 20px 0 6px;
+    color: #333;
+  }
+  .content hr {
+    border: none;
+    border-top: 1px solid #e0e0e0;
+    margin: 16px 0;
+  }
+  .content p {
+    margin-bottom: 6px;
+    padding: 2px 4px;
+    border-radius: 3px;
+  }
+  .content p.list-item {
+    padding-left: 1.5em;
+    text-indent: -0.2em;
+  }
+
+  .content code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    background: #f0f0f0;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+
+  .hl { transition: background-color 0.1s ease; }
+  .hl-active { border-radius: 2px; }
+
+  #caption {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 10px 24px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    background: #f5f5f5;
+    border-top: 1px solid #ddd;
+    color: #666;
+    min-height: 44px;
+    transition: color 0.15s ease;
+  }
+  #caption .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+  #caption .type { font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  #caption kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    font-size: 11px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #ddd;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    vertical-align: baseline;
+  }
+  #caption .counter {
+    display: inline-block;
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #555;
+    background: #e8e8e8;
+    border-radius: 3px;
+    margin-left: 4px;
+    cursor: pointer;
+  }
+  #caption .score { color: #999; }
+  #caption .desc { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="pane pane-left" id="pane-a">
+    <h1>Services for Converting Reference Lists to Full-Text Documents</h1>
+    <p class="subtitle">Document A (shorter)</p>
+    <div class="content" id="content-a"></div>
+  </div>
+  <div class="pane pane-right" id="pane-b">
+    <h1>Services for Converting a Reference List to Full-Text Documents</h1>
+    <p class="subtitle">Document B (longer)</p>
+    <div class="content" id="content-b"></div>
+  </div>
+</div>
+
+<div id="caption">Hover over any text to reveal connections · hold <kbd>Space</kbd> for overview</div>
+
+<script>
+// ── Document content (raw markdown lines) ────────────────────────────
+
+const DOC_A = [
+  "This is a great question. There are several services and tools that attempt to bridge the gap between a reference list and obtaining the corresponding full-text documents, though none do it perfectly due to copyright and access restrictions. Here\u2019s what exists:",
+  "## Dedicated Tools & Services",
+  "1. **Crossref and DOI Resolution** \u2013 [crossref.org](https://www.crossref.org/services/) provides metadata retrieval and reference linking services. If your references contain DOIs, these can be resolved to the publisher\u2019s page where the full text lives. This is infrastructure-level, not a turnkey \u201cinput references \u2192 get PDFs\u201d solution, but it\u2019s a critical building block.",
+  "2. **Citation Monster** \u2013 [citationmonster.com](https://www.citationmonster.com/) works in the reverse direction: it extracts references *from* PDFs. But it doesn\u2019t retrieve full texts from a reference list.",
+  "3. **BibCit API** \u2013 [bibcit.com](https://www.bibcit.com/en/bibcit-api) offers citation generation and document conversion, but again focuses on citation formatting rather than full-text retrieval.",
+  "## Tools That Partially Do This",
+  "Several tools come close or handle parts of the pipeline:",
+  "- **Unpaywall** (browser extension & API) \u2013 Given DOIs, it finds legally available open-access versions of papers. Combined with a reference parser, you could automate retrieval of OA full texts.",
+  "- **Zotero / Mendeley / EndNote** \u2013 Reference managers can import a list of references, resolve them to metadata via DOI/title lookup, and then attempt to auto-download PDFs if your institution has access or the paper is open access. Zotero\u2019s \u201cAdd by Identifier\u201d and \u201cFind Available PDF\u201d features are probably the closest mainstream implementation.",
+  "- **SciHub** (controversial) \u2013 Functionally does exactly what you describe for nearly any reference, but operates in legal grey/illegal territory depending on jurisdiction.",
+  "- **OpenAlex / Semantic Scholar APIs** \u2013 These open scholarly databases let you search by title, DOI, or other metadata and return links to open-access PDFs when available. You could script a pipeline: parse references \u2192 query API \u2192 download available full texts.",
+  "- **CORE API** \u2013 Aggregates open-access research outputs and provides an API where you can search by title/DOI and retrieve full texts.",
+  "## The Gap",
+  "The reason no single polished service does this end-to-end is primarily **copyright**. Most scholarly articles are behind paywalls, so any legitimate service can only retrieve:",
+  "- Open-access articles",
+  "- Articles your institution has licensed (via proxy/VPN)",
+  "- Preprints/author manuscripts from repositories",
+  "## DIY Pipeline",
+  "The most practical approach people use today is:",
+  "1. **Parse the reference list** (using tools like GROBID, AnyStyle, or the CrossRef reference parser)",
+  "2. **Resolve to DOIs** (via CrossRef\u2019s metadata matching API)",
+  "3. **Check for OA full text** (via Unpaywall API)",
+  "4. **Download available PDFs** programmatically",
+  "Tools like **`biblio-glutton`** (by the GROBID team) and **`PyPaperBot`** have been built by researchers to automate parts of this workflow.",
+  "If you\u2019re looking to build or use something like this, the combination of **GROBID + CrossRef API + Unpaywall API** is probably the most robust open-source pipeline currently available for going from a raw reference list to as many full-text documents as legally obtainable."
+];
+
+const DOC_B = [
+  "Yes \u2014 services and tools exist to do this, though they typically appear as a **pipeline of components** rather than a single \u201cpaste references \u2192 get all PDFs\u201d endpoint. The core reason no single polished commercial service does this end-to-end is **copyright**: most scholarly articles are paywalled, so any legitimate service can only retrieve open-access articles, preprints/author manuscripts from repositories, or articles your institution has licensed. Here\u2019s a comprehensive map of what exists:",
+  "---",
+  "## Building Blocks (Infrastructure Layer)",
+  "**[Crossref](https://www.crossref.org/services/)** is the critical foundation. You can submit raw reference strings to their **Simple Text Query** tool or XML workflows to obtain DOIs via metadata matching. Once you have DOIs, Crossref\u2019s reference linking and text-and-data-mining metadata can point you to full-text links \u2014 though those links may still require a subscription.",
+  "**[Unpaywall API](https://unpaywall.org/products/api)** is the next essential piece. Given a DOI, it returns legal open-access locations including direct PDF links (`best_oa_location`, `url_for_pdf`). It is free for reasonable use and is the standard way to find legally accessible full texts.",
+  "**[OpenAlex](https://docs.openalex.org/)** lets you filter works with downloadable PDF content (`has_content.pdf:true`) and also supports bulk full-text PDF access. It covers a broader scope than many alternatives.",
+  "**[Europe PMC](https://europepmc.org/RestfulWebService)** (biomed-heavy) provides references, full-text links, and OA full-text XML for its open-access subset via a REST API.",
+  "**[CORE API](https://core.ac.uk/services/api)** aggregates open-access research outputs from repositories and journals worldwide and provides an API for searching by title or DOI to retrieve full texts.",
+  "---",
+  "## Open-Source Scripts (Closest to \u201cInput List \u2192 Output PDFs\u201d)",
+  "Several developers have built tools specifically for this workflow:",
+  "- **PyPaperBot / PyPaperRetriever** \u2013 Popular Python tools where you provide a text file of DOIs or search queries. They automatically query Google Scholar, Crossref, Unpaywall, PubMed Central, and optionally other sources to find and download PDFs into a folder.",
+  "- **[doi_downloader](https://escience-tmsr.github.io/doi-downloader/)** \u2013 A library designed for exactly this: given DOIs, it queries multiple plugin sources (Crossref, Unpaywall, CORE, SerpApi) to find and download PDFs. Easily extensible.",
+  "- **metagear (R package)** \u2013 Includes a `PDFs_collect()` function designed for systematic reviews: provide a dataset of DOIs, batch-download corresponding PDFs.",
+  "- **biblio-glutton** (by the GROBID team) \u2013 Combines reference parsing with DOI resolution and full-text lookup.",
+  "---",
+  "## Reference Manager Workflow (Mainstream Legal Route)",
+  "If you want a graphical interface and institutional access integration, this two-step approach is the most reliable:",
+  "1. **Parse the reference list** \u2013 Paste raw text into a free citation extractor such as **AnyStyle.io**, **Crossref Simple Text Query**, or **SciSpace Citation Extractor**. These convert unstructured references into structured formats (`.RIS`, `.BibTeX`).",
+  "2. **Batch-download PDFs** \u2013 Import the structured file into **Zotero** or **EndNote**, select all references, and use **\u201cFind Available PDFs\u201d** (Zotero) or **\u201cFind Full Text\u201d** (EndNote). The software queries Unpaywall and routes through your institution\u2019s proxy to attach as many PDFs as are legally accessible.",
+  "Zotero\u2019s \u201cAdd by Identifier\u201d and \u201cFind Available PDF\u201d features are probably the closest mainstream graphical implementation of what you\u2019re describing.",
+  "---",
+  "## AI-Assisted Tools (Reference Extraction, Reverse Direction)",
+  "**[Citation Monster](https://www.citationmonster.com/)** works in the *reverse* direction \u2014 extracting and organizing references *from* uploaded PDFs rather than retrieving full texts from a reference list. It includes knowledge graph visualization and author profiles. Worth knowing about, but it solves the inverse problem.",
+  "---",
+  "## The Standard DIY Pipeline",
+  "The most robust open-source approach people use today:",
+  "1. **Parse raw reference strings** \u2192 GROBID, AnyStyle, or Crossref Simple Text Query",
+  "2. **Resolve to DOIs** \u2192 Crossref metadata matching API",
+  "3. **Check for open-access full text** \u2192 Unpaywall API (`url_for_pdf`)",
+  "4. **Supplement with CORE / OpenAlex / Europe PMC** for additional OA coverage",
+  "5. **Download available PDFs** programmatically",
+  "This combination \u2014 **GROBID + Crossref API + Unpaywall API** \u2014 is the most robust legally compliant pipeline currently available for going from a raw reference list to as many full-text documents as are openly accessible.",
+  "---",
+  "## Summary",
+  "| Approach | Best For | Caveat |",
+  "|---|---|---|",
+  "| PyPaperBot / doi_downloader | Command-line automation | Requires Python/coding |",
+  "| Zotero \u201cFind Available PDFs\u201d | GUI users with institutional access | Limited to OA + licensed content |",
+  "| Crossref + Unpaywall API pipeline | Developers building custom tools | OA only without institutional auth |",
+  "| metagear (R) | Systematic review researchers | R environment required |",
+  "If you want a fully automated \u201cinput list \u2192 output PDFs\u201d experience and are comfortable with the command line, **PyPaperBot** or **doi_downloader** are the closest existing solutions. If you prefer a graphical interface and want to stay within legal bounds, **Zotero\u2019s bulk PDF downloader** is the most reliable mainstream option."
+];
+
+// ── Hilink data ──────────────────────────────────────────────────────
+
+const HILINKS = [
+  { id: 1, color: "#e6194b",
+    a: ["[FULL TEXT]"],
+    b: ["[FULL TEXT]"],
+    type: "touch", score: 95,
+    desc: "Document B is an expanded and more comprehensive revision of Document A, addressing the identical question with the same tool recommendations and pipeline." },
+  { id: 2, color: "#3cb44b",
+    a: ["1. **Parse the reference list** (using tools like GROBID, AnyStyle, or the CrossRef reference parser)"],
+    b: ["1. **Parse raw reference strings** \u2192 GROBID, AnyStyle, or Crossref Simple Text Query"],
+    type: "touch", score: 85,
+    desc: "The core DIY pipeline\u2019s first step, identical in both documents but with Document B expanding to include additional tool names." },
+  { id: 3, color: "#4363d8",
+    a: ["- **Zotero / Mendeley / EndNote** \u2013 Reference managers can import a list of references, resolve them to metadata via DOI/title lookup, and then attempt to auto-download PDFs if your institution has access or the paper is open access. Zotero\u2019s \u201cAdd by Identifier\u201d and \u201cFind Available PDF\u201d features are probably the closest mainstream implementation."],
+    b: ["## Reference Manager Workflow (Mainstream Legal Route)"],
+    type: "touch", score: 85,
+    desc: "Document B expands A\u2019s single bullet point about reference managers into an entire named section with a two-step workflow." },
+  { id: 4, color: "#f58231",
+    a: ["Tools like **`biblio-glutton`** (by the GROBID team) and **`PyPaperBot`** have been built by researchers to automate parts of this workflow."],
+    b: ["- **PyPaperBot / PyPaperRetriever** \u2013 Popular Python tools where you provide a text file of DOIs or search queries. They automatically query Google Scholar, Crossref, Unpaywall, PubMed Central, and optionally other sources to find and download PDFs into a folder.",
+        "- **biblio-glutton** (by the GROBID team) \u2013 Combines reference parsing with DOI resolution and full-text lookup."],
+    type: "touch", score: 80,
+    desc: "Document B expands A\u2019s single-sentence mention of two open-source tools into detailed, bulleted descriptions." },
+  { id: 5, color: "#911eb4",
+    a: ["The reason no single polished service does this end-to-end is primarily **copyright**. Most scholarly articles are behind paywalls, so any legitimate service can only retrieve:",
+        "- Open-access articles",
+        "- Articles your institution has licensed (via proxy/VPN)",
+        "- Preprints/author manuscripts from repositories"],
+    b: ["Yes \u2014 services and tools exist to do this, though they typically appear as a **pipeline of components** rather than a single \u201cpaste references \u2192 get all PDFs\u201d endpoint. The core reason no single polished commercial service does this end-to-end is **copyright**: most scholarly articles are paywalled, so any legitimate service can only retrieve open-access articles, preprints/author manuscripts from repositories, or articles your institution has licensed. Here\u2019s a comprehensive map of what exists:"],
+    type: "touch", score: 85,
+    desc: "Both documents identify copyright as the fundamental barrier and list the same three legal categories of retrievable full texts." },
+  { id: 6, color: "#42d4f4",
+    a: ["If you\u2019re looking to build or use something like this, the combination of **GROBID + CrossRef API + Unpaywall API** is probably the most robust open-source pipeline currently available for going from a raw reference list to as many full-text documents as legally obtainable."],
+    b: ["This combination \u2014 **GROBID + Crossref API + Unpaywall API** \u2014 is the most robust legally compliant pipeline currently available for going from a raw reference list to as many full-text documents as are openly accessible."],
+    type: "touch", score: 85,
+    desc: "Both documents conclude by naming the same three-tool combination as the most robust pipeline, with nearly identical phrasing." },
+  { id: 7, color: "#f032e6",
+    a: ["1. **Crossref and DOI Resolution** \u2013 [crossref.org](https://www.crossref.org/services/) provides metadata retrieval and reference linking services. If your references contain DOIs, these can be resolved to the publisher\u2019s page where the full text lives. This is infrastructure-level, not a turnkey \u201cinput references \u2192 get PDFs\u201d solution, but it\u2019s a critical building block."],
+    b: ["**[Crossref](https://www.crossref.org/services/)** is the critical foundation. You can submit raw reference strings to their **Simple Text Query** tool or XML workflows to obtain DOIs via metadata matching. Once you have DOIs, Crossref\u2019s reference linking and text-and-data-mining metadata can point you to full-text links \u2014 though those links may still require a subscription."],
+    type: "touch", score: 80,
+    desc: "Document B expands A\u2019s Crossref description with specific features like Simple Text Query and XML workflows." },
+  { id: 8, color: "#bfef45",
+    a: ["2. **Citation Monster** \u2013 [citationmonster.com](https://www.citationmonster.com/) works in the reverse direction: it extracts references *from* PDFs. But it doesn\u2019t retrieve full texts from a reference list."],
+    b: ["**[Citation Monster](https://www.citationmonster.com/)** works in the *reverse* direction \u2014 extracting and organizing references *from* uploaded PDFs rather than retrieving full texts from a reference list. It includes knowledge graph visualization and author profiles. Worth knowing about, but it solves the inverse problem."],
+    type: "touch", score: 80,
+    desc: "Both highlight Citation Monster as solving the inverse problem (references from PDFs), with B expanding on its features." },
+  { id: 9, color: "#ffe119",
+    a: ["- **Unpaywall** (browser extension & API) \u2013 Given DOIs, it finds legally available open-access versions of papers. Combined with a reference parser, you could automate retrieval of OA full texts."],
+    b: ["**[Unpaywall API](https://unpaywall.org/products/api)** is the next essential piece. Given a DOI, it returns legal open-access locations including direct PDF links (`best_oa_location`, `url_for_pdf`). It is free for reasonable use and is the standard way to find legally accessible full texts."],
+    type: "touch", score: 80,
+    desc: "Both highlight Unpaywall as the essential mechanism for locating legally accessible open-access PDFs from DOIs." },
+  { id: 10, color: "#e6beff",
+    a: ["- **OpenAlex / Semantic Scholar APIs** \u2013 These open scholarly databases let you search by title, DOI, or other metadata and return links to open-access PDFs when available. You could script a pipeline: parse references \u2192 query API \u2192 download available full texts.",
+        "- **CORE API** \u2013 Aggregates open-access research outputs and provides an API where you can search by title/DOI and retrieve full texts."],
+    b: ["**[OpenAlex](https://docs.openalex.org/)** lets you filter works with downloadable PDF content (`has_content.pdf:true`) and also supports bulk full-text PDF access. It covers a broader scope than many alternatives.",
+        "**[CORE API](https://core.ac.uk/services/api)** aggregates open-access research outputs from repositories and journals worldwide and provides an API for searching by title or DOI to retrieve full texts."],
+    type: "touch", score: 80,
+    desc: "Both describe OpenAlex and CORE API as supplementary open-access retrieval infrastructure, with B adding specific API parameters." }
+];
+
+// ── Inline markdown rendering ────────────────────────────────────────
+
+function mdInline(text) {
+  return text
+    .replace(/\*\*`([^`]+)`\*\*/g, '<strong><code>$1</code></strong>')
+    .replace(/\*\*\[([^\]]+)\]\([^)]+\)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+}
+
+// ── Index & Rendering ────────────────────────────────────────────────
+
+function buildHilinkIndex(lines, side) {
+  const lineToHilinks = new Map();
+
+  for (const h of HILINKS) {
+    const sels = h[side];
+    const isFullText = sels.length === 1 && sels[0] === "[FULL TEXT]";
+
+    for (const line of lines) {
+      let matched = isFullText;
+      if (!matched) {
+        for (const sel of sels) {
+          if (line.includes(sel) || sel.includes(line)) { matched = true; break; }
+        }
+      }
+      if (matched) {
+        if (!lineToHilinks.has(line)) lineToHilinks.set(line, []);
+        const entry = lineToHilinks.get(line);
+        if (!entry.find(e => e.id === h.id)) entry.push(h);
+      }
+    }
+  }
+
+  for (const [, arr] of lineToHilinks) {
+    arr.sort((a, b) => {
+      const aFull = (a.a.length === 1 && a.a[0] === "[FULL TEXT]") || (a.b.length === 1 && a.b[0] === "[FULL TEXT]");
+      const bFull = (b.a.length === 1 && b.a[0] === "[FULL TEXT]") || (b.b.length === 1 && b.b[0] === "[FULL TEXT]");
+      return aFull - bFull;
+    });
+  }
+
+  return lineToHilinks;
+}
+
+function renderDoc(lines, containerId, side) {
+  const contentEl = document.getElementById(containerId);
+  const index = buildHilinkIndex(lines, side);
+
+  for (const rawLine of lines) {
+    if (rawLine === "---") {
+      contentEl.appendChild(document.createElement("hr"));
+      continue;
+    }
+
+    const isHeading = rawLine.startsWith("## ");
+    const hilinks = index.get(rawLine) || [];
+
+    if (isHeading) {
+      const h3 = document.createElement("h3");
+      const headingText = rawLine.replace(/^##\s+/, "");
+      if (hilinks.length === 0) {
+        h3.innerHTML = mdInline(headingText);
+      } else {
+        const span = document.createElement("span");
+        span.className = "hl";
+        span.innerHTML = mdInline(headingText);
+        span.dataset.hilinks = hilinks.map(h => h.id).join(",");
+        h3.appendChild(span);
+      }
+      contentEl.appendChild(h3);
+      continue;
+    }
+
+    const isTableRow = rawLine.startsWith("|");
+    const p = document.createElement("p");
+    if (rawLine.startsWith("- ") || /^\d+\.\s/.test(rawLine)) {
+      p.className = "list-item";
+    }
+    if (isTableRow) {
+      p.style.fontFamily = '"SF Mono", Menlo, Consolas, monospace';
+      p.style.fontSize = "12px";
+      p.style.color = "#555";
+    }
+
+    if (hilinks.length === 0) {
+      p.innerHTML = isTableRow ? rawLine : mdInline(rawLine);
+    } else {
+      const span = document.createElement("span");
+      span.className = "hl";
+      span.innerHTML = isTableRow ? rawLine : mdInline(rawLine);
+      span.dataset.hilinks = hilinks.map(h => h.id).join(",");
+      p.appendChild(span);
+    }
+    contentEl.appendChild(p);
+  }
+}
+
+// ── Interaction ──────────────────────────────────────────────────────
+
+const caption = document.getElementById("caption");
+let hoveredIds = [];
+let cycleIndex = 0;
+let activeId = null;
+let hoveredPane = null;
+
+function colorWithAlpha(hex, alpha) {
+  const c = hex.replace("#", "");
+  const r = parseInt(c.slice(0,2),16);
+  const g = parseInt(c.slice(2,4),16);
+  const b = parseInt(c.slice(4,6),16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function showHilink(id) {
+  clearHighlights();
+  activeId = id;
+  const h = HILINKS.find(x => x.id === id);
+  if (!h) return;
+
+  document.querySelectorAll(".hl").forEach(span => {
+    const spanIds = span.dataset.hilinks.split(",").map(Number);
+    if (spanIds.includes(id)) {
+      span.classList.add("hl-active");
+      span.style.backgroundColor = colorWithAlpha(h.color, 0.4);
+    }
+  });
+
+  document.querySelectorAll(".pane").forEach(pane => {
+    if (pane === hoveredPane) return;
+    const actives = [...pane.querySelectorAll(".hl-active")];
+    if (actives.length === 0) return;
+    actives[Math.floor(actives.length / 2)].scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  const countInfo = hoveredIds.length > 1
+    ? `<span class="counter">${cycleIndex + 1} / ${hoveredIds.length}</span>`
+    : "";
+  caption.innerHTML = `<span class="swatch" style="background:${h.color}"></span><span class="type">${h.type}</span> <span class="score">(${h.score})</span> ${countInfo} &nbsp; <span class="desc">${h.desc}</span>`;
+}
+
+function clearHighlights() {
+  document.querySelectorAll(".hl-active").forEach(span => {
+    span.classList.remove("hl-active");
+    span.style.backgroundColor = "";
+  });
+  activeId = null;
+}
+
+function deactivateAll() {
+  clearHighlights();
+  hoveredIds = [];
+  cycleIndex = 0;
+  overviewMode = false;
+  caption.innerHTML = "Hover over any text to reveal connections \u00b7 hold <kbd>Space</kbd> for overview";
+}
+
+// ── Overview mode (hold Space) ───────────────────────────────────────
+
+let overviewMode = false;
+
+function hexToRgb(hex) {
+  const c = hex.replace("#", "");
+  return [parseInt(c.slice(0,2),16), parseInt(c.slice(2,4),16), parseInt(c.slice(4,6),16)];
+}
+
+function blendColors(hexColors, alpha) {
+  if (hexColors.length === 1) return colorWithAlpha(hexColors[0], alpha);
+  const rgbs = hexColors.map(hexToRgb);
+  let r = 0, g = 0, b = 0;
+  for (const [cr, cg, cb] of rgbs) { r += cr; g += cg; b += cb; }
+  const n = rgbs.length;
+  r = Math.min(255, Math.round((r / n) * 1.2));
+  g = Math.min(255, Math.round((g / n) * 1.2));
+  b = Math.min(255, Math.round((b / n) * 1.2));
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function showOverview() {
+  clearHighlights();
+  overviewMode = true;
+
+  document.querySelectorAll(".hl").forEach(span => {
+    const spanIds = span.dataset.hilinks.split(",").map(Number);
+    const colors = spanIds.map(id => HILINKS.find(x => x.id === id)?.color).filter(Boolean);
+    if (colors.length > 0) {
+      span.classList.add("hl-active");
+      span.style.backgroundColor = blendColors(colors, 0.3);
+    }
+  });
+
+  caption.innerHTML = `<span class="desc">All ${HILINKS.length} hilinks \u00b7 release <kbd>Space</kbd> to return</span>`;
+}
+
+function hideOverview() {
+  overviewMode = false;
+  clearHighlights();
+  if (hoveredIds.length > 0) {
+    showHilink(hoveredIds[cycleIndex]);
+  } else {
+    caption.innerHTML = "Hover over any text to reveal connections \u00b7 hold <kbd>Space</kbd> for overview";
+  }
+}
+
+// ── Event binding ────────────────────────────────────────────────────
+
+document.addEventListener("mouseover", (e) => {
+  if (overviewMode) return;
+  const span = e.target.closest(".hl");
+  if (!span) return;
+  hoveredPane = span.closest(".pane");
+  const ids = span.dataset.hilinks.split(",").map(Number);
+  if (ids.join(",") === hoveredIds.join(",")) return;
+  hoveredIds = ids;
+  cycleIndex = 0;
+  showHilink(hoveredIds[0]);
+});
+
+document.addEventListener("mouseout", (e) => {
+  if (overviewMode) return;
+  const span = e.target.closest(".hl");
+  if (!span) return;
+  const related = e.relatedTarget?.closest?.(".hl");
+  if (!related) deactivateAll();
+});
+
+document.addEventListener("click", (e) => {
+  if (overviewMode) return;
+  const span = e.target.closest(".hl");
+  if (!span) return;
+  if (hoveredIds.length <= 1) return;
+  e.preventDefault();
+  cycleIndex = (cycleIndex + 1) % hoveredIds.length;
+  showHilink(hoveredIds[cycleIndex]);
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && !overviewMode) {
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea") return;
+    e.preventDefault();
+    showOverview();
+  }
+});
+
+document.addEventListener("keyup", (e) => {
+  if (e.code === "Space" && overviewMode) {
+    e.preventDefault();
+    hideOverview();
+  }
+});
+
+// ── Init ─────────────────────────────────────────────────────────────
+
+renderDoc(DOC_A, "content-a", "a");
+renderDoc(DOC_B, "content-b", "b");
+</script>
+
+</body>
+</html>

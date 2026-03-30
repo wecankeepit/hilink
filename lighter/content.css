@@ -1,0 +1,154 @@
+/* ── Hilink highlight marks ─────────────────────────────────────────── */
+
+mark.hilink-mark {
+  border-radius: 2px;
+  padding: 1px 0;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+  /* background-color set inline per hilink */
+}
+
+mark.hilink-mark:hover {
+  filter: brightness(0.92);
+}
+
+/* ── Full-text indicator ───────────────────────────────────────────── */
+
+.hilink-fulltext-indicator {
+  border-left: 4px solid rgba(150, 150, 150, 0.5);
+  padding-left: 12px;
+  margin-left: -16px;
+  cursor: pointer;
+  transition: border-left-color 0.2s ease;
+}
+
+.hilink-fulltext-indicator:hover {
+  border-left-width: 6px;
+}
+
+/* ── Status badge ──────────────────────────────────────────────────── */
+
+#lighter-badge {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: rgba(30, 30, 30, 0.88);
+  color: #e0e0e0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  border-radius: 8px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+  transition: all 0.25s ease;
+  user-select: none;
+}
+
+#lighter-badge.lighter-badge-active {
+  background: rgba(20, 20, 20, 0.94);
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.4);
+}
+
+.lighter-badge-icon {
+  font-size: 18px;
+  color: #a0d0ff;
+}
+
+.lighter-badge-active .lighter-badge-icon {
+  color: #80e0a0;
+}
+
+.lighter-badge-text {
+  color: #ccc;
+}
+
+.lighter-badge-text kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  font-size: 11px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  vertical-align: baseline;
+}
+
+/* ── Tooltip ───────────────────────────────────────────────────────── */
+
+#lighter-tooltip {
+  position: absolute;
+  z-index: 2147483647;
+  max-width: 420px;
+  padding: 10px 14px;
+  background: rgba(24, 24, 28, 0.96);
+  color: #e4e4e4;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  border-radius: 8px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  animation: lighter-tooltip-fade-in 0.12s ease;
+}
+
+@keyframes lighter-tooltip-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.lighter-tooltip-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.lighter-tooltip-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.lighter-tooltip-type {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: #a0d0ff;
+}
+
+.lighter-tooltip-score {
+  font-size: 12px;
+  color: #999;
+}
+
+.lighter-tooltip-doc {
+  font-size: 12px;
+  color: #80e0a0;
+  margin-left: auto;
+}
+
+.lighter-tooltip-desc {
+  color: #d0d0d0;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.lighter-tooltip-partner {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: #999;
+  font-size: 11.5px;
+  font-style: italic;
+  line-height: 1.45;
+}

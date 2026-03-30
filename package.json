@@ -1,0 +1,13 @@
+{
+  "name": "hilink",
+  "version": "0.1.0",
+  "description": "Bidirectional, subset-to-subset document connections via Gemini",
+  "main": "hilink.js",
+  "scripts": {
+    "test": "node test_tyger_lamb.js"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "dotenv": "^16.4.7"
+  }
+}

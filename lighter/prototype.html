@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lighter Prototype</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #fff;
+    color: #000;
+  }
+
+  .container {
+    display: flex;
+    height: 100vh;
+  }
+
+  .pane {
+    flex: 1;
+    padding: 48px 40px 120px;
+    overflow-y: auto;
+    line-height: 2;
+    font-size: 17px;
+  }
+
+  .pane-left { border-right: 1px solid #ddd; }
+
+  h1 { font-size: 24px; margin-bottom: 2px; }
+  .author { font-style: italic; color: #888; margin-bottom: 28px; }
+  .stanza { margin-bottom: 24px; }
+  .indent { padding-left: 2.5em; }
+
+  .hl { transition: background-color 0.1s ease; }
+
+  /* Active hilink highlight */
+  .hl-active { border-radius: 2px; }
+
+  /* Caption bar */
+  #caption {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 10px 24px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    background: #f5f5f5;
+    border-top: 1px solid #ddd;
+    color: #666;
+    min-height: 44px;
+    transition: color 0.15s ease;
+  }
+  #caption .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+  #caption .type { font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  #caption kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    font-size: 11px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #ddd;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    vertical-align: baseline;
+  }
+  #caption .counter {
+    display: inline-block;
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #555;
+    background: #e8e8e8;
+    border-radius: 3px;
+    margin-left: 4px;
+    cursor: pointer;
+  }
+  #caption .score { color: #999; }
+  #caption .desc { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="pane pane-left" id="pane-a">
+    <h1>The Lamb</h1>
+    <p class="author">By William Blake</p>
+    <div class="stanza" id="a-s1"></div>
+    <div class="stanza" id="a-s2"></div>
+  </div>
+  <div class="pane pane-right" id="pane-b">
+    <h1>The Tyger</h1>
+    <p class="author">By William Blake</p>
+    <div class="stanza" id="b-s1"></div>
+    <div class="stanza" id="b-s2"></div>
+    <div class="stanza" id="b-s3"></div>
+    <div class="stanza" id="b-s4"></div>
+    <div class="stanza" id="b-s5"></div>
+    <div class="stanza" id="b-s6"></div>
+  </div>
+</div>
+
+<div id="caption">Hover over any text to reveal connections · hold <kbd>Space</kbd> for overview</div>
+
+<script>
+// ── Poem text (one array of lines per stanza) ───────────────────────
+const POEM_A = [
+  [ "Little Lamb who made thee",
+    { text: "Dost thou know who made thee", indent: true },
+    "Gave thee life & bid thee feed.",
+    "By the stream & o'er the mead;",
+    "Gave thee clothing of delight,",
+    "Softest clothing wooly bright;",
+    "Gave thee such a tender voice,",
+    "Making all the vales rejoice!",
+    { text: "Little Lamb who made thee", indent: true },
+    { text: "Dost thou know who made thee", indent: true } ],
+  [ { text: "Little Lamb I'll tell thee,", indent: true },
+    { text: "Little Lamb I'll tell thee!", indent: true },
+    "He is called by thy name,",
+    "For he calls himself a Lamb:",
+    "He is meek & he is mild,",
+    "He became a little child:",
+    "I a child & thou a lamb,",
+    "We are called by his name.",
+    { text: "Little Lamb God bless thee.", indent: true },
+    { text: "Little Lamb God bless thee.", indent: true } ]
+];
+
+const POEM_B = [
+  [ "Tyger Tyger, burning bright,",
+    "In the forests of the night;",
+    "What immortal hand or eye,",
+    "Could frame thy fearful symmetry?" ],
+  [ "In what distant deeps or skies.",
+    "Burnt the fire of thine eyes?",
+    "On what wings dare he aspire?",
+    "What the hand, dare seize the fire?" ],
+  [ "And what shoulder, & what art,",
+    "Could twist the sinews of thy heart?",
+    "And when thy heart began to beat.",
+    "What dread hand? & what dread feet?" ],
+  [ "What the hammer? what the chain,",
+    "In what furnace was thy brain?",
+    "What the anvil? what dread grasp.",
+    "Dare its deadly terrors clasp?" ],
+  [ "When the stars threw down their spears",
+    "And water'd heaven with their tears:",
+    "Did he smile his work to see?",
+    "Did he who made the Lamb make thee?" ],
+  [ "Tyger Tyger burning bright,",
+    "In the forests of the night:",
+    "What immortal hand or eye,",
+    "Dare frame thy fearful symmetry?" ]
+];
+
+// ── Hilink data ──────────────────────────────────────────────────────
+const HILINKS = [
+  { id: 1, color: "#e6194b",
+    a: ["Little Lamb who made thee"],
+    b: ["Did he who made the Lamb make thee?"],
+    type: "touch", score: 100,
+    desc: "The central cross-reference: \"The Tyger\" explicitly asks whether the creator of the Lamb could also forge the Tyger." },
+  { id: 2, color: "#3cb44b",
+    a: ["Gave thee life & bid thee feed.", "Gave thee clothing of delight,", "Gave thee such a tender voice,"],
+    b: ["Could frame thy fearful symmetry?", "Could twist the sinews of thy heart?", "In what furnace was thy brain?"],
+    type: "touch", score: 92,
+    desc: "Contrasting creation: the Lamb's attributes are gently \"given,\" while the Tyger is violently forged." },
+  { id: 3, color: "#4363d8",
+    a: ["By the stream & o'er the mead;"],
+    b: ["In the forests of the night;", "In the forests of the night:"],
+    type: "touch", score: 88,
+    desc: "Contrasting environments: safe pastoral landscape vs. dark nocturnal wilderness." },
+  { id: 4, color: "#f58231",
+    a: ["For he calls himself a Lamb:", "He became a little child:", "I a child & thou a lamb,", "We are called by his name."],
+    b: ["What immortal hand or eye,", "And what shoulder, & what art,", "What dread hand? & what dread feet?"],
+    type: "touch", score: 90,
+    desc: "Contrasting theology: intimate shared identity vs. alienated creator known only through terrifying body parts." },
+  { id: 5, color: "#911eb4",
+    a: ["Little Lamb I'll tell thee,", "Little Lamb I'll tell thee!"],
+    b: ["Could frame thy fearful symmetry?", "Burnt the fire of thine eyes?", "Could twist the sinews of thy heart?", "In what furnace was thy brain?", "Did he who made the Lamb make thee?", "Dare frame thy fearful symmetry?"],
+    type: "touch", score: 94,
+    desc: "Contrasting epistemology: comforting catechism with answers vs. relentless unanswerable questions." },
+  { id: 6, color: "#42d4f4",
+    a: ["Softest clothing wooly bright;"],
+    b: ["Tyger Tyger, burning bright,", "Tyger Tyger burning bright,"],
+    type: "touch", score: 86,
+    desc: "The shared word \"bright\" pivots between innocent softness and fierce, consuming fire." },
+  { id: 7, color: "#f032e6",
+    a: ["Making all the vales rejoice!"],
+    b: ["When the stars threw down their spears", "And water'd heaven with their tears:"],
+    type: "touch", score: 85,
+    desc: "Contrasting cosmic response: earthly joy at the Lamb vs. celestial weeping at the Tyger." },
+  { id: 8, color: "#bfef45",
+    a: ["Little Lamb who made thee", "Dost thou know who made thee", "Little Lamb God bless thee.", "Little Lamb God bless thee."],
+    b: ["Tyger Tyger, burning bright,", "In the forests of the night;", "What immortal hand or eye,", "Could frame thy fearful symmetry?",
+        "Tyger Tyger burning bright,", "In the forests of the night:", "What immortal hand or eye,", "Dare frame thy fearful symmetry?"],
+    type: "echo", score: 88,
+    desc: "Circular framing: the Lamb resolves into blessing, while the Tyger escalates \"Could\" to \"Dare.\"" },
+  { id: 9, color: "#ffe119",
+    a: ["[FULL TEXT]"],
+    b: ["[FULL TEXT]"],
+    type: "echo", score: 92,
+    desc: "Shared trochaic meter: the Lamb's trimeter evokes a nursery-rhyme lilt; the Tyger's tetrameter pounds like a blacksmith's hammer." }
+];
+
+// ── Rendering ────────────────────────────────────────────────────────
+
+function lineText(line) {
+  return typeof line === "string" ? line : line.text;
+}
+function lineIndent(line) {
+  return typeof line === "string" ? false : !!line.indent;
+}
+
+function buildHilinkIndex(poem, side) {
+  // For each line of text, collect which hilinks and segments match it.
+  const lineToHilinks = new Map();
+
+  for (const h of HILINKS) {
+    const sels = h[side];
+    const isFullText = sels.length === 1 && sels[0] === "[FULL TEXT]";
+
+    for (const stanza of poem) {
+      for (const line of stanza) {
+        const lt = lineText(line);
+
+        let matched = isFullText;
+        if (!matched) {
+          for (const sel of sels) {
+            if (lt.includes(sel) || sel.includes(lt)) { matched = true; break; }
+          }
+        }
+
+        if (matched) {
+          if (!lineToHilinks.has(lt)) lineToHilinks.set(lt, []);
+          const entry = lineToHilinks.get(lt);
+          if (!entry.find(e => e.id === h.id)) {
+            entry.push(h);
+          }
+        }
+      }
+    }
+  }
+
+  for (const [, arr] of lineToHilinks) {
+    arr.sort((a, b) => {
+      const aFull = (a.a.length === 1 && a.a[0] === "[FULL TEXT]") || (a.b.length === 1 && a.b[0] === "[FULL TEXT]");
+      const bFull = (b.a.length === 1 && b.a[0] === "[FULL TEXT]") || (b.b.length === 1 && b.b[0] === "[FULL TEXT]");
+      return aFull - bFull;
+    });
+  }
+
+  return lineToHilinks;
+}
+
+function renderPoem(poem, containerId, side) {
+  const stanzaEls = document.querySelectorAll(`#${containerId} .stanza, #${containerId} [id^="${containerId === "pane-a" ? "a-s" : "b-s"}"]`);
+  const index = buildHilinkIndex(poem, side);
+
+  poem.forEach((stanza, si) => {
+    const el = document.getElementById(`${side === "a" ? "a" : "b"}-s${si + 1}`);
+    if (!el) return;
+
+    for (const line of stanza) {
+      const lt = lineText(line);
+      const p = document.createElement("p");
+      if (lineIndent(line)) p.className = "indent";
+
+      const hilinks = index.get(lt) || [];
+
+      if (hilinks.length === 0) {
+        p.textContent = lt;
+      } else {
+        // Wrap entire line in a span per hilink
+        const span = document.createElement("span");
+        span.className = "hl";
+        span.textContent = lt;
+        // Store all hilink IDs as data
+        span.dataset.hilinks = hilinks.map(h => h.id).join(",");
+        p.appendChild(span);
+      }
+
+      el.appendChild(p);
+    }
+  });
+}
+
+// ── Interaction ──────────────────────────────────────────────────────
+
+const caption = document.getElementById("caption");
+let hoveredIds = [];     // all hilink IDs at the current hover target
+let cycleIndex = 0;      // which one we're showing
+let activeId = null;     // the single hilink currently displayed
+let hoveredPane = null;
+
+function colorWithAlpha(hex, alpha) {
+  const c = hex.replace("#", "");
+  const r = parseInt(c.slice(0,2),16);
+  const g = parseInt(c.slice(2,4),16);
+  const b = parseInt(c.slice(4,6),16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function showHilink(id) {
+  clearHighlights();
+  activeId = id;
+  const h = HILINKS.find(x => x.id === id);
+  if (!h) return;
+
+  document.querySelectorAll(".hl").forEach(span => {
+    const spanIds = span.dataset.hilinks.split(",").map(Number);
+    if (spanIds.includes(id)) {
+      span.classList.add("hl-active");
+      span.style.backgroundColor = colorWithAlpha(h.color, 0.4);
+    }
+  });
+
+  document.querySelectorAll(".pane").forEach(pane => {
+    if (pane === hoveredPane) return;
+    const actives = [...pane.querySelectorAll(".hl-active")];
+    if (actives.length === 0) return;
+    actives[Math.floor(actives.length / 2)].scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  const countInfo = hoveredIds.length > 1
+    ? `<span class="counter">${cycleIndex + 1} / ${hoveredIds.length}</span>`
+    : "";
+  caption.innerHTML = `<span class="swatch" style="background:${h.color}"></span><span class="type">${h.type}</span> <span class="score">(${h.score})</span> ${countInfo} &nbsp; <span class="desc">${h.desc}</span>`;
+}
+
+function clearHighlights() {
+  document.querySelectorAll(".hl-active").forEach(span => {
+    span.classList.remove("hl-active");
+    span.style.backgroundColor = "";
+  });
+  activeId = null;
+}
+
+function deactivateAll() {
+  clearHighlights();
+  hoveredIds = [];
+  cycleIndex = 0;
+  overviewMode = false;
+  caption.innerHTML = "Hover over any text to reveal connections · hold <kbd>Space</kbd> for overview";
+}
+
+// ── Overview mode (hold Space) ───────────────────────────────────────
+
+let overviewMode = false;
+
+function hexToRgb(hex) {
+  const c = hex.replace("#", "");
+  return [parseInt(c.slice(0,2),16), parseInt(c.slice(2,4),16), parseInt(c.slice(4,6),16)];
+}
+
+function blendColors(hexColors, alpha) {
+  if (hexColors.length === 1) return colorWithAlpha(hexColors[0], alpha);
+  const rgbs = hexColors.map(hexToRgb);
+  let r = 0, g = 0, b = 0;
+  for (const [cr, cg, cb] of rgbs) { r += cr; g += cg; b += cb; }
+  const n = rgbs.length;
+  r = Math.min(255, Math.round((r / n) * 1.2));
+  g = Math.min(255, Math.round((g / n) * 1.2));
+  b = Math.min(255, Math.round((b / n) * 1.2));
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function showOverview() {
+  clearHighlights();
+  overviewMode = true;
+
+  document.querySelectorAll(".hl").forEach(span => {
+    const spanIds = span.dataset.hilinks.split(",").map(Number);
+    const colors = spanIds.map(id => HILINKS.find(x => x.id === id)?.color).filter(Boolean);
+    if (colors.length > 0) {
+      span.classList.add("hl-active");
+      span.style.backgroundColor = blendColors(colors, 0.3);
+    }
+  });
+
+  caption.innerHTML = `<span class="desc">All ${HILINKS.length} hilinks · release <kbd>Space</kbd> to return</span>`;
+}
+
+function hideOverview() {
+  overviewMode = false;
+  clearHighlights();
+  // Restore the single-hilink view if we were hovering on something
+  if (hoveredIds.length > 0) {
+    showHilink(hoveredIds[cycleIndex]);
+  } else {
+    caption.innerHTML = "Hover over any text to reveal connections · hold <kbd>Space</kbd> for overview";
+  }
+}
+
+// ── Event binding ────────────────────────────────────────────────────
+
+document.addEventListener("mouseover", (e) => {
+  if (overviewMode) return;
+  const span = e.target.closest(".hl");
+  if (!span) return;
+  hoveredPane = span.closest(".pane");
+  const ids = span.dataset.hilinks.split(",").map(Number);
+  if (ids.join(",") === hoveredIds.join(",")) return;
+  hoveredIds = ids;
+  cycleIndex = 0;
+  showHilink(hoveredIds[0]);
+});
+
+document.addEventListener("mouseout", (e) => {
+  if (overviewMode) return;
+  const span = e.target.closest(".hl");
+  if (!span) return;
+  const related = e.relatedTarget?.closest?.(".hl");
+  if (!related) deactivateAll();
+});
+
+document.addEventListener("click", (e) => {
+  if (overviewMode) return;
+  const span = e.target.closest(".hl");
+  if (!span) return;
+  if (hoveredIds.length <= 1) return;
+  e.preventDefault();
+  cycleIndex = (cycleIndex + 1) % hoveredIds.length;
+  showHilink(hoveredIds[cycleIndex]);
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && !overviewMode) {
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea") return;
+    e.preventDefault();
+    showOverview();
+  }
+});
+
+document.addEventListener("keyup", (e) => {
+  if (e.code === "Space" && overviewMode) {
+    e.preventDefault();
+    hideOverview();
+  }
+});
+
+// ── Init ─────────────────────────────────────────────────────────────
+
+renderPoem(POEM_A, "pane-a", "a");
+renderPoem(POEM_B, "pane-b", "b");
+</script>
+
+</body>
+</html>

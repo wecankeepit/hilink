@@ -1,0 +1,90 @@
+{
+  "tables": [
+    {
+      "docA": {
+        "id": "the-lamb",
+        "urlPattern": "/corpus/the-lamb.html",
+        "title": "The Lamb"
+      },
+      "docB": {
+        "id": "the-tyger",
+        "urlPattern": "/corpus/the-tyger.html",
+        "title": "The Tyger"
+      },
+      "hilinks": [
+        {
+          "id": 1,
+          "a": ["Little Lamb who made thee"],
+          "b": ["Did he who made the Lamb make thee?"],
+          "type": "touch",
+          "score": 100,
+          "description": "The central philosophical cross-reference between Blake's companion poems, explicitly asking whether the benign, gentle creator of innocence could also forge the terrifying, destructive power of experience."
+        },
+        {
+          "id": 2,
+          "a": ["Gave thee life & bid thee feed.", "Gave thee clothing of delight,", "Gave thee such a tender voice,"],
+          "b": ["Could frame thy fearful symmetry?", "Could twist the sinews of thy heart?", "In what furnace was thy brain?"],
+          "type": "touch",
+          "score": 92,
+          "description": "Contrasting paradigms of divine creation: the Lamb's attributes are organically and gently \"given\" as a gift, while the Tyger's existence requires violent, mechanical forging and twisting."
+        },
+        {
+          "id": 3,
+          "a": ["By the stream & o'er the mead;"],
+          "b": ["In the forests of the night;", "In the forests of the night:"],
+          "type": "touch",
+          "score": 88,
+          "description": "Contrasting archetypal environments representing Blake's states of Innocence and Experience: the Lamb's world is an open, sunlit, safe pastoral landscape, while the Tyger's domain is an obscured, dark, and untamed nocturnal wilderness."
+        },
+        {
+          "id": 4,
+          "a": ["For he calls himself a Lamb:", "He became a little child:", "I a child & thou a lamb,", "We are called by his name."],
+          "b": ["What immortal hand or eye,", "And what shoulder, & what art,", "What dread hand? & what dread feet?"],
+          "type": "touch",
+          "score": 90,
+          "description": "Contrasting theological relationships: \"The Lamb\" presents a unified vision where Creator, Creation, and Speaker share an intimate, incarnational identity. In \"The Tyger,\" the Creator remains an alienated, unbridgeable mystery, evoked only through terrifying, fragmented body parts."
+        },
+        {
+          "id": 5,
+          "a": ["Little Lamb I'll tell thee,", "Little Lamb I'll tell thee!"],
+          "b": ["Could frame thy fearful symmetry?", "Burnt the fire of thine eyes?", "Could twist the sinews of thy heart?", "In what furnace was thy brain?", "Did he who made the Lamb make thee?", "Dare frame thy fearful symmetry?"],
+          "type": "touch",
+          "score": 94,
+          "description": "Contrasting epistemological structures: \"The Lamb\" operates as a comforting childhood catechism that swiftly resolves its inquiries with didactic certainty, whereas \"The Tyger\" consists entirely of escalating, unresolved rhetorical questions."
+        },
+        {
+          "id": 6,
+          "a": ["Softest clothing wooly bright;"],
+          "b": ["Tyger Tyger, burning bright,", "Tyger Tyger burning bright,"],
+          "type": "touch",
+          "score": 86,
+          "description": "The shared use of the word \"bright\" creates a direct linguistic pivot between Blake's states of Innocence and Experience: the Lamb's brightness is a soft, comforting, and pure luminosity, while the Tyger's brightness is a fierce, dangerous, and consuming fire."
+        },
+        {
+          "id": 7,
+          "a": ["Making all the vales rejoice!"],
+          "b": ["When the stars threw down their spears", "And water'd heaven with their tears:"],
+          "type": "touch",
+          "score": 85,
+          "description": "Contrasting reactions of the surrounding universe to each creature's existence: the Lamb brings joyous, harmonious celebration to the earthly \"vales,\" while the Tyger's terrifying emergence causes the cosmic \"stars\" to surrender their weapons and weep."
+        },
+        {
+          "id": 8,
+          "a": ["Little Lamb who made thee", "Dost thou know who made thee", "Little Lamb God bless thee.", "Little Lamb God bless thee."],
+          "b": ["Tyger Tyger, burning bright,", "In the forests of the night;", "What immortal hand or eye,", "Could frame thy fearful symmetry?", "Tyger Tyger burning bright,", "In the forests of the night:", "What immortal hand or eye,", "Dare frame thy fearful symmetry?"],
+          "type": "echo",
+          "score": 88,
+          "description": "Both poems utilize a circular, framing structure that repeats their opening lines at the conclusion, but to contrasting effects: \"The Lamb\" resolves its initial questioning loop into a comforting, closed blessing, while \"The Tyger\" intensifies its inquiry from \"Could\" to \"Dare,\" leaving the loop eternally unresolved."
+        },
+        {
+          "id": 9,
+          "a": ["[FULL TEXT]"],
+          "b": ["[FULL TEXT]"],
+          "type": "echo",
+          "score": 92,
+          "description": "Both poems are anchored by a shared trochaic meter that produces distinctly contrasting auditory effects: the shorter catalectic trimeter of \"The Lamb\" evokes a gentle, skipping nursery-rhyme lilt, while the tetrameter of \"The Tyger\" drives forward with the heavy, incantatory pounding of a blacksmith's hammer."
+        }
+      ]
+    }
+  ]
+}

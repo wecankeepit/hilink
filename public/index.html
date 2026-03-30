@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>hilink</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=5">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <span class="logo">◈</span>
+      <h1 class="app-title">hilink</h1>
+      <span class="tagline">visualizing attention from a (href) to z (xanadu)</span>
+    </div>
+    <div class="header-right">
+      <button id="auth-status-btn" class="auth-status disconnected" title="OpenRouter connection">
+        <span class="auth-dot"></span>
+        <span class="auth-label">not connected</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Document Panels -->
+    <div class="doc-panels" id="doc-panels">
+      <!-- Document 1 -->
+      <div class="doc-panel" id="panel-1">
+        <div class="panel-header">
+          <span class="panel-label" id="label-1">Document 1</span>
+        </div>
+        <textarea
+          id="doc1-input"
+          class="doc-input"
+          placeholder="Enter or paste markdown..."
+          spellcheck="false"
+        ></textarea>
+        <div id="doc1-rendered" class="doc-rendered" style="display:none"></div>
+      </div>
+
+      <!-- Document 2 -->
+      <div class="doc-panel" id="panel-2">
+        <div class="panel-header">
+          <span class="panel-label" id="label-2">Document 2</span>
+        </div>
+        <textarea
+          id="doc2-input"
+          class="doc-input"
+          placeholder="Enter or paste markdown..."
+          spellcheck="false"
+        ></textarea>
+        <div id="doc2-rendered" class="doc-rendered" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls-bar">
+      <div class="control-group">
+        <label for="model-select-btn" class="control-label">Model</label>
+        <button id="model-select-btn" class="model-select-btn" title="Select LLM model">
+          <span id="model-display">select model</span>
+          <span class="chevron">▾</span>
+        </button>
+      </div>
+
+      <div class="control-group">
+        <label for="max-hilinks-select" class="control-label">Max hilinks</label>
+        <select id="max-hilinks-select" class="max-hilinks-select">
+          <option value="auto" selected>Auto</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="15">15</option>
+          <option value="20">20</option>
+          <option value="25">25</option>
+          <option value="30">30</option>
+          <option value="40">40</option>
+          <option value="50">50</option>
+        </select>
+      </div>
+
+      <div class="control-group control-actions">
+        <button id="clear-btn" class="secondary-btn" style="display:none">Clear</button>
+        <button id="show-all-btn" class="secondary-btn" style="display:none">Show All</button>
+        <button id="lucky-btn" class="lucky-btn">I'm Feeling Lucky</button>
+        <button id="generate-btn" class="generate-btn">
+          <span id="generate-btn-text">Generate Hilinks</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Generation Status -->
+    <div id="generation-status" class="generation-status" style="display:none">
+      <div class="status-bar">
+        <span id="status-text" class="status-text">Generating...</span>
+        <span id="status-progress" class="status-progress"></span>
+      </div>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Hilinks Table -->
+    <div id="hilinks-section" class="hilinks-section" style="display:none">
+      <h2 class="section-title">Hilinks</h2>
+      <div class="hilinks-table-wrap">
+        <table class="hilinks-table">
+          <thead>
+            <tr>
+              <th class="col-id">#</th>
+              <th class="col-a">A</th>
+              <th class="col-b">B</th>
+              <th class="col-type" title="Nest: one selection is semantically broader and encompasses the other. Touch: selections have semantic proximity that aligns or repulses. Echo: selections relate in form more than semantics.">Type</th>
+              <th class="col-score" title="Aims to estimate marginal connection strength added by hilink (scale 1 to 100)">Score</th>
+              <th class="col-desc">Description</th>
+            </tr>
+          </thead>
+          <tbody id="hilinks-tbody"></tbody>
+        </table>
+      </div>
+      <div id="hilinks-footer" class="hilinks-footer"></div>
+    </div>
+
+  </main>
+
+  <!-- Auth Overlay -->
+  <div id="auth-overlay" class="overlay" style="display:none">
+    <div class="overlay-backdrop"></div>
+    <div class="overlay-content auth-modal">
+      <button class="overlay-close" id="auth-close">&times;</button>
+      <h2 class="overlay-title">Connect to OpenRouter</h2>
+      <p class="overlay-subtitle">An OpenRouter account is required to access LLM models.</p>
+
+      <div class="auth-section">
+        <label for="api-key-input" class="input-label">API Key</label>
+        <div class="api-key-row">
+          <input
+            type="password"
+            id="api-key-input"
+            class="text-input"
+            placeholder="sk-or-v1-..."
+            autocomplete="off"
+          >
+          <button id="toggle-key-vis" class="icon-btn" title="Show/hide key">👁</button>
+        </div>
+        <button id="validate-key-btn" class="primary-btn full-width">Validate &amp; Continue</button>
+      </div>
+
+      <div class="auth-divider"><span>or</span></div>
+
+      <button id="oauth-login-btn" class="oauth-btn full-width">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Log in with OpenRouter
+      </button>
+
+      <p class="auth-hint">
+        Don't have an account? <a href="https://openrouter.ai" target="_blank" rel="noopener">Sign up at openrouter.ai</a>
+      </p>
+
+      <div id="auth-error" class="auth-error" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- Model Selection Overlay -->
+  <div id="model-overlay" class="overlay" style="display:none">
+    <div class="overlay-backdrop"></div>
+    <div class="overlay-content model-modal">
+      <button class="overlay-close" id="model-close">&times;</button>
+      <h2 class="overlay-title">Select Model</h2>
+      <p class="overlay-subtitle">Choose the LLM to use for generating hilinks.</p>
+
+      <input
+        type="text"
+        id="model-search"
+        class="text-input model-search-input"
+        placeholder="Search models..."
+        autocomplete="off"
+      >
+
+      <div id="model-list" class="model-list">
+        <div class="model-list-loading">Loading models...</div>
+      </div>
+
+      <div id="model-error" class="auth-error" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- Tooltip (injected dynamically) -->
+
+  <script src="app.js?v=5"></script>
+</body>
+</html>

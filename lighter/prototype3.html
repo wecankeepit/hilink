@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lighter — University Fuzzy Match</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #fff;
+    color: #000;
+  }
+
+  .container {
+    display: flex;
+    height: 100vh;
+  }
+
+  .pane {
+    overflow-y: auto;
+    padding: 36px 32px 120px;
+    line-height: 1.9;
+    font-size: 15px;
+  }
+
+  .pane-left {
+    flex: 0 0 38%;
+    border-right: 1px solid #ddd;
+  }
+  .pane-right { flex: 1; }
+
+  h1 { font-size: 20px; margin-bottom: 4px; }
+  .subtitle { font-style: italic; color: #888; margin-bottom: 20px; font-size: 13px; }
+
+  .content p {
+    padding: 3px 6px;
+    border-radius: 3px;
+  }
+
+  .content .num { color: #999; margin-right: 4px; }
+
+  .hl { transition: background-color 0.1s ease; }
+  .hl-active { border-radius: 2px; }
+
+  #caption {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 10px 24px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    background: #f5f5f5;
+    border-top: 1px solid #ddd;
+    color: #666;
+    min-height: 44px;
+    transition: color 0.15s ease;
+  }
+  #caption .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+  #caption .type { font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  #caption kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    font-size: 11px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #ddd;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    vertical-align: baseline;
+  }
+  #caption .counter {
+    display: inline-block;
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #555;
+    background: #e8e8e8;
+    border-radius: 3px;
+    margin-left: 4px;
+    cursor: pointer;
+  }
+  #caption .score { color: #999; }
+  #caption .desc { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="pane pane-left" id="pane-a">
+    <h1>Canonical University Names</h1>
+    <p class="subtitle">Document A · 12 entries</p>
+    <div class="content" id="content-a"></div>
+  </div>
+  <div class="pane pane-right" id="pane-b">
+    <h1>University Names (Raw Collection — Shuffled)</h1>
+    <p class="subtitle">Document B · 68 variants (randomly sorted)</p>
+    <div class="content" id="content-b"></div>
+  </div>
+</div>
+
+<div id="caption">Hover over any name to reveal connections · hold <kbd>Space</kbd> for overview</div>
+
+<script>
+const DOC_A = [
+  "1. Massachusetts Institute of Technology",
+  "2. University of California, Berkeley",
+  "3. Stanford University",
+  "4. Georgia Institute of Technology",
+  "5. University of Michigan, Ann Arbor",
+  "6. Carnegie Mellon University",
+  "7. University of Texas at Austin",
+  "8. University of Illinois Urbana-Champaign",
+  "9. ETH Zurich",
+  "10. University of Cambridge",
+  "11. National University of Singapore",
+  "12. Tsinghua University"
+];
+
+const DOC_B = [
+  "Univ. of Michigan-Ann Arbor",
+  "U-M",
+  "UM Ann Arbor",
+  "Tsinghua",
+  "UIUC",
+  "U.C. Berkeley",
+  "University of Michigan",
+  "Stanford",
+  "Mass. Institute of Technology",
+  "CMU",
+  "Texas Austin",
+  "Swiss Federal Inst. of Technology Zurich",
+  "Massachusets Institute of Technology",
+  "Carnegie-Mellon University",
+  "University of California at Berkeley",
+  "UT Austin",
+  "Carengie Mellon",
+  "UIUC Champaign",
+  "Cambridge, UK",
+  "Michigan, Ann Arbor",
+  "University of Cambridge, UK",
+  "UMich",
+  "U of T Austin",
+  "Standford",
+  "Illinois Urbana Champaign",
+  "ETH Z\u00fcrich",
+  "Cal Berkeley",
+  "Standford University",
+  "Natl University of Singapore",
+  "Eidgen\u00f6ssische Technische Hochschule Z\u00fcrich",
+  "Univ. of Cambridge",
+  "UC Berkeley",
+  "Stanford Univ.",
+  "Carnagie Mellon University",
+  "Cambridge (not MIT)",
+  "M.I.T.",
+  "Berkeley, University of California",
+  "ETH",
+  "ETHZ",
+  "U of M Ann Arbor",
+  "THU",
+  "Tsinghua University, Beijing",
+  "U of I Urbana-Champaign",
+  "Carnegie Melon University",
+  "Tsinghua Univ.",
+  "Cambridge University",
+  "Berkley",
+  "Nat\u2019l Univ. of Singapore",
+  "Georgia Tech",
+  "University of Illinois at Urbana-Champaign",
+  "Massachusetts Inst. of Tech.",
+  "NUS",
+  "Univ. of Texas at Austin",
+  "Georgia Inst. of Technology",
+  "NUS Singapore",
+  "GaTech",
+  "Univ. of Illinois UC",
+  "MIT",
+  "Ga. Tech",
+  "UT-Austin",
+  "Carnegie Mellon",
+  "National Univ. of Singapore",
+  "University of Texas, Austin",
+  "GA Institute of Technology",
+  "Swiss Federal Institute of Technology",
+  "UCB",
+  "Qinghua University",
+  "Leland Stanford Junior University"
+];
+
+const HILINKS = [
+  { id: 1, color: "#e6194b",
+    a: ["Massachusetts Institute of Technology"],
+    b: ["Mass. Institute of Technology", "Massachusets Institute of Technology", "M.I.T.", "Massachusetts Inst. of Tech.", "MIT"],
+    type: "touch", score: 95,
+    desc: "Connects the canonical name to its abbreviations, partial names, and misspellings." },
+  { id: 2, color: "#3cb44b",
+    a: ["University of California, Berkeley"],
+    b: ["U.C. Berkeley", "University of California at Berkeley", "Cal Berkeley", "UC Berkeley", "Berkeley, University of California", "Berkley", "UCB"],
+    type: "touch", score: 94,
+    desc: "Connects the canonical name to its abbreviations, alternate orderings, and misspellings." },
+  { id: 3, color: "#4363d8",
+    a: ["ETH Zurich"],
+    b: ["Swiss Federal Inst. of Technology Zurich", "ETH Z\u00fcrich", "Eidgen\u00f6ssische Technische Hochschule Z\u00fcrich", "ETH", "ETHZ", "Swiss Federal Institute of Technology"],
+    type: "touch", score: 93,
+    desc: "Connects the canonical name to its English translations, native German name, and abbreviations." },
+  { id: 4, color: "#f58231",
+    a: ["Stanford University"],
+    b: ["Stanford", "Standford", "Standford University", "Stanford Univ.", "Leland Stanford Junior University"],
+    type: "touch", score: 92,
+    desc: "Connects the canonical name to its abbreviations, misspellings, and full formal name." },
+  { id: 5, color: "#911eb4",
+    a: ["Carnegie Mellon University"],
+    b: ["CMU", "Carnegie-Mellon University", "Carengie Mellon", "Carnagie Mellon University", "Carnegie Melon University", "Carnegie Mellon"],
+    type: "touch", score: 91,
+    desc: "Connects the canonical name to its abbreviation, hyphenated variant, and multiple common misspellings." },
+  { id: 6, color: "#42d4f4",
+    a: ["University of Michigan, Ann Arbor"],
+    b: ["Univ. of Michigan-Ann Arbor", "U-M", "UM Ann Arbor", "University of Michigan", "Michigan, Ann Arbor", "UMich", "U of M Ann Arbor"],
+    type: "touch", score: 90,
+    desc: "Connects the canonical name to its abbreviations, alternate formatting, and partial names." },
+  { id: 7, color: "#f032e6",
+    a: ["Tsinghua University"],
+    b: ["Tsinghua", "THU", "Tsinghua University, Beijing", "Tsinghua Univ.", "Qinghua University"],
+    type: "touch", score: 89,
+    desc: "Connects the canonical name to its abbreviations, geographic specifications, and alternative romanizations (Qinghua)." },
+  { id: 8, color: "#bfef45",
+    a: ["University of Cambridge"],
+    b: ["Cambridge, UK", "University of Cambridge, UK", "Univ. of Cambridge", "Cambridge (not MIT)", "Cambridge University"],
+    type: "touch", score: 88,
+    desc: "Connects the canonical name to its variants, including geographic qualifiers and disambiguation from MIT." },
+  { id: 9, color: "#ffe119",
+    a: ["University of Illinois Urbana-Champaign"],
+    b: ["UIUC", "UIUC Champaign", "Illinois Urbana Champaign", "U of I Urbana-Champaign", "University of Illinois at Urbana-Champaign", "Univ. of Illinois UC"],
+    type: "touch", score: 87,
+    desc: "Connects the canonical name to its abbreviations, initialisms, and formatting variants." },
+  { id: 10, color: "#e6beff",
+    a: ["Georgia Institute of Technology"],
+    b: ["Georgia Tech", "Georgia Inst. of Technology", "GaTech", "Ga. Tech", "GA Institute of Technology"],
+    type: "touch", score: 86,
+    desc: "Connects the canonical name to its abbreviations, initialisms, and formatting variants." },
+  { id: 11, color: "#9a6324",
+    a: ["University of Texas at Austin"],
+    b: ["Texas Austin", "UT Austin", "U of T Austin", "Univ. of Texas at Austin", "UT-Austin", "University of Texas, Austin"],
+    type: "touch", score: 85,
+    desc: "Connects the canonical name to its abbreviations, initialisms, and formatting variants." },
+  { id: 12, color: "#800000",
+    a: ["National University of Singapore"],
+    b: ["Natl University of Singapore", "Nat\u2019l Univ. of Singapore", "NUS", "NUS Singapore", "National Univ. of Singapore"],
+    type: "touch", score: 84,
+    desc: "Connects the canonical name to its abbreviations, initialisms, and formatting variants." }
+];
+
+// ── Index & Rendering ────────────────────────────────────────────────
+
+function buildHilinkIndex(lines, side) {
+  const lineToHilinks = new Map();
+
+  for (const h of HILINKS) {
+    const sels = h[side];
+    const isFullText = sels.length === 1 && sels[0] === "[FULL TEXT]";
+
+    for (const line of lines) {
+      let matched = isFullText;
+      if (!matched) {
+        for (const sel of sels) {
+          if (line.includes(sel) || sel.includes(line)) { matched = true; break; }
+        }
+      }
+      if (matched) {
+        if (!lineToHilinks.has(line)) lineToHilinks.set(line, []);
+        const entry = lineToHilinks.get(line);
+        if (!entry.find(e => e.id === h.id)) entry.push(h);
+      }
+    }
+  }
+
+  for (const [, arr] of lineToHilinks) {
+    arr.sort((a, b) => {
+      const aFull = (a.a.length === 1 && a.a[0] === "[FULL TEXT]") || (a.b.length === 1 && a.b[0] === "[FULL TEXT]");
+      const bFull = (b.a.length === 1 && b.a[0] === "[FULL TEXT]") || (b.b.length === 1 && b.b[0] === "[FULL TEXT]");
+      return aFull - bFull;
+    });
+  }
+
+  return lineToHilinks;
+}
+
+function renderDoc(lines, containerId, side) {
+  const contentEl = document.getElementById(containerId);
+  const index = buildHilinkIndex(lines, side);
+
+  for (const line of lines) {
+    const p = document.createElement("p");
+    const hilinks = index.get(line) || [];
+
+    if (hilinks.length === 0) {
+      p.textContent = line;
+    } else {
+      const span = document.createElement("span");
+      span.className = "hl";
+      span.textContent = line;
+      span.dataset.hilinks = hilinks.map(h => h.id).join(",");
+      p.appendChild(span);
+    }
+    contentEl.appendChild(p);
+  }
+}
+
+// ── Interaction ──────────────────────────────────────────────────────
+
+const caption = document.getElementById("caption");
+let hoveredIds = [];
+let cycleIndex = 0;
+let activeId = null;
+let hoveredPane = null;
+
+function colorWithAlpha(hex, alpha) {
+  const c = hex.replace("#", "");
+  const r = parseInt(c.slice(0,2),16);
+  const g = parseInt(c.slice(2,4),16);
+  const b = parseInt(c.slice(4,6),16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function showHilink(id) {
+  clearHighlights();
+  activeId = id;
+  const h = HILINKS.find(x => x.id === id);
+  if (!h) return;
+
+  document.querySelectorAll(".hl").forEach(span => {
+    const spanIds = span.dataset.hilinks.split(",").map(Number);
+    if (spanIds.includes(id)) {
+      span.classList.add("hl-active");
+      span.style.backgroundColor = colorWithAlpha(h.color, 0.4);
+    }
+  });
+
+  document.querySelectorAll(".pane").forEach(pane => {
+    if (pane === hoveredPane) return;
+    const actives = [...pane.querySelectorAll(".hl-active")];
+    if (actives.length === 0) return;
+    actives[Math.floor(actives.length / 2)].scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  const countInfo = hoveredIds.length > 1
+    ? `<span class="counter">${cycleIndex + 1} / ${hoveredIds.length}</span>`
+    : "";
+  caption.innerHTML = `<span class="swatch" style="background:${h.color}"></span><span class="type">${h.type}</span> <span class="score">(${h.score})</span> ${countInfo} &nbsp; <span class="desc">${h.desc}</span>`;
+}
+
+function clearHighlights() {
+  document.querySelectorAll(".hl-active").forEach(span => {
+    span.classList.remove("hl-active");
+    span.style.backgroundColor = "";
+  });
+  activeId = null;
+}
+
+function deactivateAll() {
+  clearHighlights();
+  hoveredIds = [];
+  cycleIndex = 0;
+  overviewMode = false;
+  caption.innerHTML = "Hover over any name to reveal connections \u00b7 hold <kbd>Space</kbd> for overview";
+}
+
+// ── Overview mode (hold Space) ───────────────────────────────────────
+
+let overviewMode = false;
+
+function hexToRgb(hex) {
+  const c = hex.replace("#", "");
+  return [parseInt(c.slice(0,2),16), parseInt(c.slice(2,4),16), parseInt(c.slice(4,6),16)];
+}
+
+function blendColors(hexColors, alpha) {
+  if (hexColors.length === 1) return colorWithAlpha(hexColors[0], alpha);
+  const rgbs = hexColors.map(hexToRgb);
+  let r = 0, g = 0, b = 0;
+  for (const [cr, cg, cb] of rgbs) { r += cr; g += cg; b += cb; }
+  const n = rgbs.length;
+  r = Math.min(255, Math.round((r / n) * 1.2));
+  g = Math.min(255, Math.round((g / n) * 1.2));
+  b = Math.min(255, Math.round((b / n) * 1.2));
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function showOverview() {
+  clearHighlights();
+  overviewMode = true;
+
+  document.querySelectorAll(".hl").forEach(span => {
+    const spanIds = span.dataset.hilinks.split(",").map(Number);
+    const colors = spanIds.map(id => HILINKS.find(x => x.id === id)?.color).filter(Boolean);
+    if (colors.length > 0) {
+      span.classList.add("hl-active");
+      span.style.backgroundColor = blendColors(colors, 0.3);
+    }
+  });
+
+  caption.innerHTML = `<span class="desc">All ${HILINKS.length} hilinks \u00b7 release <kbd>Space</kbd> to return</span>`;
+}
+
+function hideOverview() {
+  overviewMode = false;
+  clearHighlights();
+  if (hoveredIds.length > 0) {
+    showHilink(hoveredIds[cycleIndex]);
+  } else {
+    caption.innerHTML = "Hover over any name to reveal connections \u00b7 hold <kbd>Space</kbd> for overview";
+  }
+}
+
+// ── Event binding ────────────────────────────────────────────────────
+
+document.addEventListener("mouseover", (e) => {
+  if (overviewMode) return;
+  const span = e.target.closest(".hl");
+  if (!span) return;
+  hoveredPane = span.closest(".pane");
+  const ids = span.dataset.hilinks.split(",").map(Number);
+  if (ids.join(",") === hoveredIds.join(",")) return;
+  hoveredIds = ids;
+  cycleIndex = 0;
+  showHilink(hoveredIds[0]);
+});
+
+document.addEventListener("mouseout", (e) => {
+  if (overviewMode) return;
+  const span = e.target.closest(".hl");
+  if (!span) return;
+  const related = e.relatedTarget?.closest?.(".hl");
+  if (!related) deactivateAll();
+});
+
+document.addEventListener("click", (e) => {
+  if (overviewMode) return;
+  const span = e.target.closest(".hl");
+  if (!span) return;
+  if (hoveredIds.length <= 1) return;
+  e.preventDefault();
+  cycleIndex = (cycleIndex + 1) % hoveredIds.length;
+  showHilink(hoveredIds[cycleIndex]);
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && !overviewMode) {
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea") return;
+    e.preventDefault();
+    showOverview();
+  }
+});
+
+document.addEventListener("keyup", (e) => {
+  if (e.code === "Space" && overviewMode) {
+    e.preventDefault();
+    hideOverview();
+  }
+});
+
+// ── Init ─────────────────────────────────────────────────────────────
+
+renderDoc(DOC_A, "content-a", "a");
+renderDoc(DOC_B, "content-b", "b");
+</script>
+
+</body>
+</html>
