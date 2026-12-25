@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "format": "contrastr",
+  "metadata": {
+    "createdAt": "2026-12-25T14:20:00.000Z",
+    "model": "a worked example",
+    "resultCount": 6,
+    "complete": true
+  },
+  "settings": {
+    "promptTemplate": "You are a careful reader and subject matter expert investigating meaningful differences between the following documents.\n\n{{docSections}}\n\n## Your task\n\nLet's define a concept as the meaning of text in a document, the meaning of which is determined by the role the concept plays within the context defined by the document as a whole.\n\nAn **A-to-B contrast** is a concept described in Document A that is sufficiently different from what is relevantly described (or not described, i.e. no conceptual counterpart) in Document B, such that the contrast explicitly or implicitly calls for more of a response from the reader in A compared to in B. A **B-to-A contrast** is the reverse.\n\nIdentify the single most important contrast in either direction. Extract the exact verbatim contrasting text from each document -- whether contiguous or non-contiguous -- that together express the contrast. If on the fence between lumping or splitting text/concept/contrast matching, lump.\n\nIf the \"lower\" document is simply silent on the concept (lacks any relevant counterpart altogether), simply draw the contrast by adding the prefix \"Not described\" to the selected text as follows: \"Not described: [selection]\".\n\nText shown as \"...\" has already been selected in prior rounds — skip it.\n\nRespond with exactly ONE JSON object (not an array). No other text.\n\nIf an important contrast remains:\n\n{\"direction\": \"A→B\", \"selections\": {\"A\": [\"text from A that expresses the concept\"], \"B\": [\"relevant text from B\"]}, \"contrast\": \"contrast title\", \"significance\": \"reader response(s) that could be considered\"}\n\n- \"direction\": either \"A→B\" (A calls for more response) or \"B→A\" (B calls for more response)\n- \"selections\": exact verbatim substrings; the \"lower\" doc's array can be [] if it's silent\n- Selections must be exact verbatim substrings of the document text that encompass all the concept-relevant language (not from \"...\" portions)\n\nIf no important contrasts remain:\n\n{\"exhausted\": true, \"reason\": \"...\"}",
+    "temperature": 0,
+    "responseFormat": "json_object",
+    "webGrounding": false
+  },
+  "documents": [
+    {
+      "label": "A",
+      "text": "# The Lamb\n## William Blake (Songs of Innocence, 1789)\n\nLittle Lamb who made thee\nDost thou know who made thee\nGave thee life & bid thee feed.\nBy the stream & o'er the mead;\nGave thee clothing of delight,\nSoftest clothing wooly bright;\nGave thee such a tender voice,\nMaking all the vales rejoice!\nLittle Lamb who made thee\nDost thou know who made thee\n\nLittle Lamb I'll tell thee,\nLittle Lamb I'll tell thee!\nHe is called by thy name,\nFor he calls himself a Lamb:\nHe is meek & he is mild,\nHe became a little child:\nI a child & thou a lamb,\nWe are called by his name.\nLittle Lamb God bless thee.\nLittle Lamb God bless thee."
+    },
+    {
+      "label": "B",
+      "text": "# The Tyger\n## William Blake (Songs of Experience, 1794)\n\nTyger Tyger, burning bright,\nIn the forests of the night;\nWhat immortal hand or eye,\nCould frame thy fearful symmetry?\n\nIn what distant deeps or skies,\nBurnt the fire of thine eyes?\nOn what wings dare he aspire?\nWhat the hand, dare seize the fire?\n\nAnd what shoulder, & what art,\nCould twist the sinews of thy heart?\nAnd when thy heart began to beat,\nWhat dread hand? & what dread feet?\n\nWhat the hammer? what the chain,\nIn what furnace was thy brain?\nWhat the anvil? what dread grasp,\nDare its deadly terrors clasp!\n\nWhen the stars threw down their spears\nAnd water'd heaven with their tears:\nDid he smile his work to see?\nDid he who made the Lamb make thee?\n\nTyger Tyger burning bright,\nIn the forests of the night:\nWhat immortal hand or eye,\nDare frame thy fearful symmetry?"
+    }
+  ],
+  "results": [
+    {
+      "id": 0,
+      "direction": "B→A",
+      "groupKey": "B→A",
+      "selections": {
+        "A": [
+          "Dost thou know who made thee"
+        ],
+        "B": [
+          "Did he who made the Lamb make thee?"
+        ]
+      },
+      "contrast": "Whether the maker can be known",
+      "significance": "The Lamb asks who made it and is told. The Tyger asks the same question of the same maker and is never answered."
+    },
+    {
+      "id": 1,
+      "direction": "A→B",
+      "groupKey": "A→B",
+      "selections": {
+        "A": [
+          "Little Lamb I'll tell thee!",
+          "He is called by thy name,"
+        ],
+        "B": [
+          "What immortal hand or eye,"
+        ]
+      },
+      "contrast": "A maker with a name against a maker seen in pieces",
+      "significance": "The Lamb gives its maker a name and a nature. The Tyger offers only a hand, an eye and a shoulder."
+    },
+    {
+      "id": 2,
+      "direction": "B→A",
+      "groupKey": "B→A",
+      "selections": {
+        "A": [
+          "Gave thee clothing of delight,",
+          "Softest clothing wooly bright;"
+        ],
+        "B": [
+          "What the hammer? what the chain,",
+          "In what furnace was thy brain?",
+          "What the anvil? what dread grasp,"
+        ]
+      },
+      "contrast": "Making as a gift against making as forge work",
+      "significance": "In The Lamb, to make is to give. In The Tyger it takes fire, tools and force."
+    },
+    {
+      "id": 3,
+      "direction": "A→B",
+      "groupKey": "A→B",
+      "selections": {
+        "A": [
+          "He is meek & he is mild,"
+        ],
+        "B": [
+          "Dare its deadly terrors clasp!"
+        ]
+      },
+      "contrast": "Gentleness against terror",
+      "significance": "What the maker is like can be read from the lamb. If the same is true of the tiger, the maker is no longer only gentle."
+    },
+    {
+      "id": 4,
+      "direction": "B→A",
+      "groupKey": "B→A",
+      "selections": {
+        "A": [
+          "Making all the vales rejoice!"
+        ],
+        "B": [
+          "And water'd heaven with their tears:",
+          "Did he smile his work to see?"
+        ]
+      },
+      "contrast": "How creation is received",
+      "significance": "The valleys rejoice at the lamb. At the tiger the stars weep, and the poem asks whether the maker was pleased."
+    },
+    {
+      "id": 5,
+      "direction": "A→B",
+      "groupKey": "A→B",
+      "selections": {
+        "A": [
+          "Little Lamb God bless thee."
+        ],
+        "B": [
+          "Dare frame thy fearful symmetry?"
+        ]
+      },
+      "contrast": "How each poem ends",
+      "significance": "The Lamb closes with a blessing. The Tyger closes on its opening question, with \"could\" changed to \"dare\"."
+    }
+  ]
+}

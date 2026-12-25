@@ -2,16 +2,13 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /generations/{docId} {
-      allow read: if request.auth != null;
+      allow read: if request.auth != null
+                  && resource.data.userId == request.auth.uid;
       allow create: if request.auth != null
-        && request.resource.data.keys().hasAll(['doc1', 'doc2', 'model', 'status', 'createdAt']);
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.keys().hasAll(['doc1', 'doc2', 'model', 'status', 'createdAt', 'userId']);
       allow update: if request.auth != null
-        && resource.data.status == 'generating';
-      allow delete: if false;
-    }
-
-    match /{document=**} {
-      allow read, write: if false;
+                    && resource.data.userId == request.auth.uid;
     }
   }
 }

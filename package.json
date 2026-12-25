@@ -1,13 +1,11 @@
 {
   "name": "hilink",
-  "version": "0.1.0",
-  "description": "Bidirectional, subset-to-subset document connections via Gemini",
-  "main": "hilink.js",
+  "version": "0.2.0",
+  "description": "Bidirectional, subset-to-subset document connections (OpenRouter); app in public/, backend in functions/",
+  "license": "CC0-1.0",
   "scripts": {
-    "test": "node test_tyger_lamb.js"
-  },
-  "dependencies": {
-    "@google/genai": "^1.0.0",
-    "dotenv": "^16.4.7"
+    "sync": "node sync-modules.js",
+    "test": "for t in test_*.js; do node \"$t\" || exit 1; done",
+    "deploy": "npm test && firebase deploy --only hosting,functions"
   }
 }

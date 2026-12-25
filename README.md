@@ -1,84 +1,67 @@
 # hilink
 
-Bidirectional, subset-to-subset document connections powered by LLMs.
+**Source snapshot** — a point-in-time copy of the working hilink codebase with
+secrets and project-specific identifiers removed.
 
-A hilink is a generalized hyperlink: it is bidirectional and connects any
-subset of text in one document with any subset of text in another document,
-including discontinuous and full-document subsets. Each hilink is classified
-by type (Nest, Touch, or Echo) and scored by marginal information value.
+For an introduction: **[wecankeepit.org/hilink](https://wecankeepit.org/hilink)**
 
-For project context and background, see
-[wecankeepit.org/hilink](https://wecankeepit.org/hilink).
+A hilink is a generalized hyperlink: it is bidirectional, and it connects any
+subset of text in one document with any subset of text in another. The project
+has grown from drawing those links into a set of ways to take documents apart
+and compare them. Models quote and judge; ordinary code checks that every quote
+is really in the text and that nothing was skipped.
 
-## Components
+This is not a maintained open-source project. There is no issue tracker, no PR
+workflow, and no guarantee of updates.
 
-- **hilink.js** — Node.js engine that generates hilink tables using the
-  Gemini API with iterative self-terminating generation
-- **public/** — Web app (Firebase Hosting) that generates hilinks via
-  OpenRouter, with inline text highlighting and interactive tooltips
-- **lighter/** — Chrome extension that overlays hilink highlights on any
-  web page using a side panel UI
+## What it does
 
-## Prerequisites
+| Mode | Purpose |
+|---|---|
+| **hilink** | links between passages of two documents: nest, touch, or echo |
+| **contrastr** | the contrasts between two documents that matter most |
+| **vennr** | what 2–10 documents share, and what only one of them says |
+| **questionr** | a tree of questions that divides up what the documents cover |
+| **treemappr** | agreement and overlap drawn as a map, with one similarity score |
+| **atomizr** | a document as its smallest complete statements, summarized in levels |
+| **deheadr** | removes titles, headings and page numbers, keeps the prose |
+| **cleanr** | a PDF as clean reading text, with notes, references and figures set aside |
+| **factcheckr** | looks for claims it can disprove, and shows the disproof |
+| **dependr** | an outline of which statements rest on which |
+| **transformr** | how surprising each word is to a small model that runs in your browser |
 
-- **Node.js 20+**
-- **Gemini API key** (for the CLI engine)
-- **OpenRouter account** (for the web app — no server-side key needed)
-- **Firebase project** (optional, for Firestore persistence in the web app)
+A further measure, **testr**, is available only as an API: it hides a passage and
+tests how well the other documents predict it.
 
-## Setup
+## What is in the repo
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/wecankeepit/hilink.git
-   cd hilink
-   ```
+- **public/** — the web app. Most modes call OpenRouter straight from the browser with your own key.
+- **functions/** — the same engines as an HTTP API. Every call brings its own OpenRouter key.
+  See `vennr-api.md`, `treemappr-api.md` and `factcheckr-api.md`.
+- **cleanr-extract/** — a small Cloud Run service that reads the layout of a PDF.
+- **lighter/** — a Chrome extension that shows hilinks on any web page.
+- **test_*.js** — tests that need no network and no key: `npm test`.
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+Files in `functions/` that start with "AUTO-SYNCED" are copies: edit the one in
+`public/` and run `npm run sync`. Some comments point to planning notes that are
+not in this snapshot.
 
-3. Configure environment:
-   ```bash
-   cp .env.example .env
-   # Edit .env and add your Gemini API key
-   ```
+## Run your own
 
-4. Run the CLI test:
-   ```bash
-   npm test
-   ```
+You need Node.js 22, an OpenRouter account, the Firebase CLI, and a Firebase
+project (the API needs the Blaze plan).
 
-5. (Optional) Deploy the web app:
-   ```bash
-   # Update .firebaserc with your Firebase project ID
-   # Update the FIREBASE_CONFIG block in public/app.js
-   firebase deploy
-   ```
+1. Put your project's name in `.firebaserc`, and replace `your-project-id` across the repo.
+2. In `public/app.js`, fill in `YOUR_FIREBASE_API_KEY`, `YOUR_FIREBASE_APP_ID` and `YOUR_PROJECT_NUMBER`.
+3. For cleanr, run `CLEANR_PROJECT=<your project> ./deploy.sh` in `cleanr-extract/`. That service
+   accepts calls from anyone who has its address, and you pay for it.
+4. `cd functions && npm install && cd ..`, then `npm run deploy`.
 
-6. (Optional) Load the Chrome extension:
-   - Open `chrome://extensions`
-   - Enable Developer Mode
-   - Click "Load unpacked" and select the `lighter/` directory
+To load the extension, open `chrome://extensions`, turn on Developer Mode, choose
+"Load unpacked" and select `lighter/`.
 
-## How it works
+## License
 
-The engine sends two documents to an LLM with a structured prompt that asks
-it to iteratively identify the single most valuable remaining connection.
-Each connection is classified as:
-
-- **Nest** — one selection semantically encompasses the other
-- **Touch** — selections have semantic proximity (pull or push)
-- **Echo** — selections relate in form more than meaning
-
-Generation terminates when the model signals exhaustion, the score drops
-below threshold, or a safety cap is reached. The number of hilinks produced
-is itself a relatedness metric.
-
-## Legal / Copyright
-
-This snapshot is released under
-[CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
+[CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/)
 
 Knowledge lives in relationship, not ownership.

@@ -3,6 +3,70 @@
     "public": "public",
     "rewrites": [
       {
+        "source": "/api/contrastr/**",
+        "function": "contrastrGenerate"
+      },
+      {
+        "source": "/api/vennr/**",
+        "function": "vennrGenerate"
+      },
+      {
+        "source": "/api/questionr/**",
+        "function": "questionrGenerate"
+      },
+      {
+        "source": "/api/atomizr/summarize",
+        "function": "atomizrSummarize"
+      },
+      {
+        "source": "/api/atomizr/summarize/**",
+        "function": "atomizrSummarize"
+      },
+      {
+        "source": "/api/atomizr/**",
+        "function": "atomizrGenerate"
+      },
+      {
+        "source": "/api/deheadr/**",
+        "function": "deheadrGenerate"
+      },
+      {
+        "source": "/api/cleanr/section",
+        "function": "cleanrCleanSection"
+      },
+      {
+        "source": "/api/cleanr/reconcile",
+        "function": "cleanrReconcile"
+      },
+      {
+        "source": "/api/cleanr/tag",
+        "function": "cleanrTag"
+      },
+      {
+        "source": "/api/cleanr/refblocks",
+        "function": "cleanrRefblocks"
+      },
+      {
+        "source": "/api/cleanr/describe",
+        "function": "cleanrDescribe"
+      },
+      {
+        "source": "/api/cleanr/assemble",
+        "function": "cleanrAssemble"
+      },
+      {
+        "source": "/api/treemappr/score",
+        "function": "treemapprScore"
+      },
+      {
+        "source": "/api/testr/run",
+        "function": "testrRun"
+      },
+      {
+        "source": "/api/factcheckr/run",
+        "function": "factcheckrRun"
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }
@@ -13,6 +77,13 @@
       "**/node_modules/**"
     ]
   },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "runtime": "nodejs22"
+    }
+  ],
   "firestore": {
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"

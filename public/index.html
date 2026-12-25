@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=122">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -19,10 +19,61 @@
   <header class="app-header">
     <div class="header-left">
       <span class="logo">◈</span>
-      <h1 class="app-title">hilink</h1>
+      <div class="mode-switcher">
+        <button class="mode-btn active" id="mode-contrastr">contrastr</button>
+        <button class="mode-btn" id="mode-vennr">vennr
+          <select id="vennr-n-select" class="vennr-n-select">
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+          </select>
+        </button>
+        <button class="mode-btn" id="mode-questionr">questionr
+          <select id="questionr-n-select" class="vennr-n-select">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+          </select>
+        </button>
+        <button class="mode-btn" id="mode-treemappr">treemappr</button>
+        <button class="mode-btn" id="mode-atomizr">atomizr</button>
+        <button class="mode-btn" id="mode-deheadr">deheadr</button>
+        <button class="mode-btn" id="mode-factcheckr">factcheckr
+          <select id="factcheckr-n-select" class="vennr-n-select">
+            <option value="1" selected>1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+          </select>
+        </button>
+        <button class="mode-btn" id="mode-dependr">dependr</button>
+        <button class="mode-btn" id="mode-transformr">transformr</button>
+        <button class="mode-btn" id="mode-cleanr">cleanr</button>
+        <button class="mode-btn" id="mode-hilink">hilink</button>
+      </div>
       <span class="tagline">visualizing attention from a (href) to z (xanadu)</span>
     </div>
     <div class="header-right">
+      <button id="header-stop-btn" class="header-stop-btn" style="display:none" title="Stop generation">Stop</button>
       <button id="auth-status-btn" class="auth-status disconnected" title="OpenRouter connection">
         <span class="auth-dot"></span>
         <span class="auth-label">not connected</span>
@@ -68,13 +119,67 @@
     <div class="controls-bar">
       <div class="control-group">
         <label for="model-select-btn" class="control-label">Model</label>
-        <button id="model-select-btn" class="model-select-btn" title="Select LLM model">
-          <span id="model-display">select model</span>
-          <span class="chevron">▾</span>
-        </button>
+        <div class="model-row">
+          <button id="model-select-btn" class="model-select-btn" title="Select LLM model">
+            <span id="model-display">select model</span>
+            <span class="chevron">▾</span>
+          </button>
+          <button id="api-settings-btn" class="api-settings-btn" title="API settings">⚙</button>
+          <span id="transformr-local-note" class="transformr-only" style="display:none" title="transformr runs the model in your browser on WebGPU — no API key, no request to OpenRouter, and the document never leaves this machine.">runs locally — no API key</span>
+          <select id="atomizr-track-select" class="atomizr-level-select atomizr-only" title="Which track(s) to atomize: the main flow, the reference appendix, or both" style="display:none">
+            <option value="both" selected>main + meta</option>
+            <option value="main">main only</option>
+            <option value="meta">meta only</option>
+          </select>
+          <select id="cleanr-effort-select" class="atomizr-level-select cleanr-only" title="Reasoning effort for the clean + meta-extraction pass" style="display:none">
+            <option value="low" selected>effort: low</option>
+            <option value="medium">effort: medium</option>
+            <option value="high">effort: high</option>
+            <option value="none">no reasoning</option>
+          </select>
+          <select id="transformr-model-select" class="atomizr-level-select transformr-only" title="Model whose expectations are shown. Base checkpoints only — an instruct model reading bare prose is off-distribution. Weights download once and are cached by the browser." style="display:none"></select>
+          <select id="transformr-dtype-select" class="atomizr-level-select transformr-only" title="Precision. fp32 is the default because quantized weights make the rendered rank depend on chunk size; a model+dtype pair is verified chunk-stable before it will run." style="display:none">
+            <option value="fp32" selected>fp32</option>
+            <option value="fp16">fp16</option>
+          </select>
+          <select id="transformr-channel-select" class="atomizr-level-select transformr-only" title="What the colour encodes. Rank is scale-free and needs no normalisation; bits are the calibrated quantity." style="display:none">
+            <option value="rank" selected>rank</option>
+            <option value="bits">bits</option>
+          </select>
+          <select id="transformr-ramp-select" class="atomizr-level-select transformr-only" title="Fade: predictable text recedes into the background so the eye lands on the surprising parts. Hue: cool to hot heat map." style="display:none">
+            <option value="fade" selected>fade</option>
+            <option value="hue">hue</option>
+          </select>
+          <select id="transformr-gran-select" class="atomizr-level-select transformr-only" title="Token or word. Rank cannot aggregate across sub-word tokens, so the word view always shows bits." style="display:none">
+            <option value="token" selected>token</option>
+            <option value="word">word</option>
+          </select>
+          <select id="dependr-level-select" class="atomizr-level-select dependr-only" title="Outline grain — the atomizr level whose chunks are dependency-mapped (1 = most granular). Changing it after a run re-outlines at the new grain over the same substrate." style="display:none">
+            <option value="1" selected>1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+          </select>
+          <select id="atomizr-level-select" class="atomizr-level-select atomizr-only" title="Summarization levels — each level beyond 1 summarizes the previous level's sentences into a mapped box" style="display:none">
+            <option value="1" selected>1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+          </select>
+        </div>
       </div>
 
-      <div class="control-group">
+      <div class="control-group hilink-only" id="max-hilinks-group">
         <label for="max-hilinks-select" class="control-label">Max hilinks</label>
         <select id="max-hilinks-select" class="max-hilinks-select">
           <option value="auto" selected>Auto</option>
@@ -92,13 +197,127 @@
         </select>
       </div>
 
+      <div class="control-group contrastr-only" id="max-contrastrs-group" style="display:none">
+        <label for="max-contrastrs-select" class="control-label">Max contrastrs</label>
+        <select id="max-contrastrs-select" class="max-hilinks-select">
+          <option value="auto" selected>Auto</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="15">15</option>
+          <option value="20">20</option>
+        </select>
+      </div>
+
+      <div class="control-group atomizr-only" id="atomizr-clean-first-group" style="display:none">
+        <label class="intersection-only-label" title="Run the document through cleanr first (furniture removal, hyphenation rejoin, page-break stitching, reference lifting), then atomize the clean body">
+          <input type="checkbox" id="atomizr-clean-first" checked>
+          <span>clean first</span>
+        </label>
+      </div>
+
+      <div class="control-group dependr-only" id="dependr-clean-first-group" style="display:none">
+        <label class="intersection-only-label" title="Run the document through cleanr first (furniture removal, hyphenation rejoin, reference lifting), then chunk and outline the clean body">
+          <input type="checkbox" id="dependr-clean-first" checked>
+          <span>clean first</span>
+        </label>
+      </div>
+
+      <div class="control-group vennr-only" id="intersection-only-group">
+        <label class="intersection-only-label" title="Stop after all shared selections are found (skip single-document items)">
+          <input type="checkbox" id="intersection-only-cb">
+          <span>∩-only</span>
+        </label>
+      </div>
+
+      <div class="control-group factcheckr-only" id="factcheckr-vennr-first-group" style="display:none">
+        <label class="intersection-only-label" title="Run a vennr pass first to seed cross-document contradiction checks (negative-agreement items). Adds vennr-pass latency, and the vennr rounds run :online — costs a bit more.">
+          <input type="checkbox" id="factcheckr-vennr-first-cb">
+          <span>vennr first</span>
+        </label>
+      </div>
+
+      <!-- Pre-processing chain for the comparison modes: every input (dropped PDF
+           or pasted text) is run through cleanr (and optionally atomizr) before the
+           mode compares it. Shown for vennr / contrastr / questionr. -->
+      <div class="control-group prep-only" id="prep-group" style="display:none">
+        <span class="control-label">Pre-process</span>
+        <label class="intersection-only-label" title="Run each input through cleanr and keep the main narrative (citation apparatus lifted out)">
+          <input type="checkbox" id="prep-cleanr-main" checked>
+          <span>cleanr main</span>
+        </label>
+        <label class="intersection-only-label" title="Also keep the reference apparatus (meta). If both are on, main + meta are concatenated into one document before comparison.">
+          <input type="checkbox" id="prep-cleanr-meta">
+          <span>cleanr meta</span>
+        </label>
+        <label class="intersection-only-label" title="Atomize the cleaned text into sentences (level 1) before comparison">
+          <input type="checkbox" id="prep-atomizr" checked>
+          <span>atomizr</span>
+        </label>
+        <select id="prep-atomizr-level" class="atomizr-level-select" title="Atomizr level (1 = atomic sentences; higher = progressively summarized)">
+          <option value="1" selected>1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+        </select>
+      </div>
+
       <div class="control-group control-actions">
         <button id="clear-btn" class="secondary-btn" style="display:none">Clear</button>
         <button id="show-all-btn" class="secondary-btn" style="display:none">Show All</button>
+        <button id="load-last-btn" class="secondary-btn" style="display:none">Load Last</button>
+        <button id="vennr-save-btn" class="secondary-btn vennr-only" style="display:none">Save .vennr</button>
+        <button id="vennr-load-btn" class="secondary-btn vennr-only" style="display:none">Load .vennr</button>
+        <input type="file" id="vennr-file-input" accept=".vennr,.json" style="display:none">
+        <button id="complete-vennr-btn" class="secondary-btn vennr-only" style="display:none" title="Resume generation to find single-document selections">Complete</button>
+        <button id="contrastr-save-btn" class="secondary-btn" style="display:none">Save .contrastr</button>
+        <button id="contrastr-load-btn" class="secondary-btn" style="display:none">Load .contrastr</button>
+        <input type="file" id="contrastr-file-input" accept=".contrastr,.json" style="display:none">
+        <button id="complete-contrastr-btn" class="secondary-btn" style="display:none" title="Resume generation to find more contrastrs">Complete</button>
+        <button id="questionr-save-btn" class="secondary-btn questionr-only" style="display:none">Save .questionr</button>
+        <button id="questionr-load-btn" class="secondary-btn questionr-only" style="display:none">Load .questionr</button>
+        <input type="file" id="questionr-file-input" accept=".questionr,.json" style="display:none">
+        <button id="atomizr-save-btn" class="secondary-btn atomizr-only" style="display:none">Save .atomizr</button>
+        <button id="atomizr-load-btn" class="secondary-btn atomizr-only" style="display:none">Load .atomizr</button>
+        <input type="file" id="atomizr-file-input" accept=".atomizr,.json" style="display:none">
+        <button id="deheadr-save-btn" class="secondary-btn deheadr-only" style="display:none">Save .deheadr</button>
+        <button id="deheadr-load-btn" class="secondary-btn deheadr-only" style="display:none">Load .deheadr</button>
+        <input type="file" id="deheadr-file-input" accept=".deheadr,.json" style="display:none">
+        <button id="factcheckr-save-btn" class="secondary-btn factcheckr-only" style="display:none">Save .factcheckr</button>
+        <button id="factcheckr-load-btn" class="secondary-btn factcheckr-only" style="display:none">Load .factcheckr</button>
+        <input type="file" id="factcheckr-file-input" accept=".factcheckr,.json" style="display:none">
+        <button id="dependr-save-btn" class="secondary-btn dependr-only" style="display:none">Save .dependr</button>
+        <button id="dependr-load-btn" class="secondary-btn dependr-only" style="display:none">Load .dependr</button>
+        <input type="file" id="dependr-file-input" accept=".dependr,.json" style="display:none">
+        <button id="dependr-import-btn" class="secondary-btn dependr-only" style="display:none" title="Use a saved .atomizr as the chunk substrate — dependency mapping runs without re-atomizing">Import .atomizr</button>
+        <input type="file" id="dependr-atomizr-file-input" accept=".atomizr,.json" style="display:none">
+        <button id="transformr-save-btn" class="secondary-btn transformr-only" style="display:none">Save .transformr</button>
+        <button id="transformr-load-btn" class="secondary-btn transformr-only" style="display:none">Load .transformr</button>
+        <input type="file" id="transformr-file-input" accept=".transformr,.json" style="display:none">
+        <button id="cleanr-save-btn" class="secondary-btn cleanr-only" style="display:none">Save .cleanr</button>
+        <button id="cleanr-load-btn" class="secondary-btn cleanr-only" style="display:none">Load .cleanr</button>
+        <input type="file" id="cleanr-file-input" accept=".cleanr,.json" style="display:none">
+        <button id="treemappr-save-btn" class="secondary-btn treemappr-only" style="display:none">Save .treemappr</button>
+        <button id="treemappr-load-btn" class="secondary-btn treemappr-only" style="display:none">Load source</button>
+        <input type="file" id="treemappr-file-input" accept=".treemappr,.vennr,.contrastr,.questionr,.json" style="display:none">
+        <button id="treemappr-overlap-btn" class="secondary-btn treemappr-only" style="display:none" title="Color each visible partition's documents and show their semantic overlap">Treemap</button>
         <button id="lucky-btn" class="lucky-btn">I'm Feeling Lucky</button>
-        <button id="generate-btn" class="generate-btn">
-          <span id="generate-btn-text">Generate Hilinks</span>
-        </button>
+        <div class="generate-stack">
+          <select id="questionr-scope-select" class="questionr-only" style="display:none" title="interactive: no recurses automatically until no question can be divided further; interactive: yes pauses at each level for your choice">
+            <option value="auto" selected>interactive: no</option>
+            <option value="ask">interactive: yes</option>
+          </select>
+          <button id="generate-btn" class="generate-btn">
+            <span id="generate-btn-text">Generate Hilinks</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -115,7 +334,7 @@
 
     <!-- Hilinks Table -->
     <div id="hilinks-section" class="hilinks-section" style="display:none">
-      <h2 class="section-title">Hilinks</h2>
+      <h2 class="section-title">hilinks</h2>
       <div class="hilinks-table-wrap">
         <table class="hilinks-table">
           <thead>
@@ -134,7 +353,41 @@
       <div id="hilinks-footer" class="hilinks-footer"></div>
     </div>
 
+    <!-- Vennr Layout (sidebar + panels) -->
+    <div id="vennr-layout" class="vennr-layout" style="display:none"></div>
+
   </main>
+
+  <!-- treemappr fixed footer (shown only in treemappr mode) -->
+  <div id="treemappr-footer" class="treemappr-footer" style="display:none">
+    <div class="tm-footer-group">
+      <label class="control-label">Model</label>
+      <button id="tm-model-btn" class="model-select-btn" title="Select LLM model">
+        <span id="tm-model-display">select model</span>
+        <span class="chevron">▾</span>
+      </button>
+      <button id="tm-settings-btn" class="api-settings-btn" title="API settings">⚙</button>
+    </div>
+    <div class="tm-footer-actions">
+      <button id="tm-load-btn" class="secondary-btn">Load source</button>
+      <button id="tm-prompt-btn" class="secondary-btn" title="View / edit the model prompt sent for overlap">Prompt</button>
+      <button id="tm-overlap-btn" class="secondary-btn" title="Quantify agreement for each multi-document partition (one model call each)">Treemap</button>
+      <button id="tm-scope-btn" class="secondary-btn" title="Treemap all questionr levels (default) or only the displayed level">Levels: all</button>
+      <button id="tm-remainder-btn" class="secondary-btn active" title="Show or hide the unhighlighted remainder tile">Unhighlighted: on</button>
+      <button id="tm-ssi-btn" class="secondary-btn" title="Semantic Similarity Index — area under the SSI-by-level curve">SSI</button>
+      <button id="tm-save-btn" class="secondary-btn">Save .treemappr</button>
+      <button id="tm-reset-btn" class="secondary-btn reset-mode">Reset</button>
+    </div>
+  </div>
+
+  <!-- treemappr Semantic Similarity Index panel (toggled from the footer) -->
+  <div id="treemappr-ssi-panel" class="treemappr-ssi-panel" style="display:none">
+    <div class="tm-ssi-header">
+      <span class="tm-ssi-title">Semantic Similarity Index</span>
+      <button id="tm-ssi-close" class="tm-ssi-close" title="Close">&times;</button>
+    </div>
+    <div id="tm-ssi-body" class="tm-ssi-body"></div>
+  </div>
 
   <!-- Auth Overlay -->
   <div id="auth-overlay" class="overlay" style="display:none">
@@ -198,8 +451,152 @@
     </div>
   </div>
 
+  <!-- API Settings Overlay -->
+  <div id="settings-overlay" class="overlay" style="display:none">
+    <div class="overlay-backdrop"></div>
+    <div class="overlay-content settings-modal">
+      <button class="overlay-close" id="settings-close">&times;</button>
+      <h2 class="overlay-title">API Settings</h2>
+
+      <div class="settings-section">
+        <h3 class="settings-section-title">Global</h3>
+
+        <div class="settings-row">
+          <label class="settings-label" for="setting-grounding">Web grounding</label>
+          <label class="settings-toggle">
+            <input type="checkbox" id="setting-grounding">
+            <span class="settings-toggle-label">Append <code>:online</code> to model ID</span>
+          </label>
+        </div>
+
+        <div class="settings-row">
+          <label class="settings-label" for="setting-temperature">Temperature</label>
+          <div class="settings-temp-row">
+            <input type="range" id="setting-temperature" min="0" max="2" step="0.1" value="0">
+            <span id="setting-temp-value" class="settings-temp-value">0.0</span>
+          </div>
+        </div>
+
+        <div class="settings-row">
+          <label class="settings-label" for="setting-response-format">Response format</label>
+          <select id="setting-response-format" class="settings-select">
+            <option value="json_object">json_object</option>
+            <option value="text">text</option>
+            <option value="none">none (omit)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="settings-section" id="atomizr-prompt-section">
+        <h3 class="settings-section-title">
+          Atomizr Prompt Template
+          <button id="reset-atomizr-btn" class="settings-reset-link">Reset to default</button>
+        </h3>
+        <p class="settings-hint">The initial atomization round — restates the document as flat sentences. Placeholder: <code>{{docText}}</code></p>
+        <textarea id="setting-atomizr-prompt" class="settings-prompt-textarea" spellcheck="false"></textarea>
+      </div>
+
+      <div class="settings-section" id="summarize-prompt-section">
+        <h3 class="settings-section-title">
+          Atomizr Prompt — Subsequent rounds (summarize)
+          <button id="reset-summarize-btn" class="settings-reset-link">Reset to default</button>
+        </h3>
+        <p class="settings-hint">Runs once per atomizr level beyond 1, summarizing the previous level and mapping each summary to it. Placeholders: <code>{{sentences}}</code>, <code>{{maxIndex}}</code></p>
+        <textarea id="setting-summarize-prompt" class="settings-prompt-textarea" spellcheck="false"></textarea>
+      </div>
+
+      <div class="settings-section" id="deheadr-prompt-section">
+        <h3 class="settings-section-title">
+          Deheadr Prompt Template
+          <button id="reset-deheadr-btn" class="settings-reset-link">Reset to default</button>
+        </h3>
+        <p class="settings-hint">Partitions a document into verbatim <strong>body</strong> (kept) and <strong>heading</strong> (stripped) spans. Strips internally-facing scaffold (titles, section headings, page numbers, TOC); keeps all body prose, however short. Placeholder: <code>{{docText}}</code></p>
+        <textarea id="setting-deheadr-prompt" class="settings-prompt-textarea" spellcheck="false"></textarea>
+      </div>
+
+      <div class="settings-section" id="cleanr-prompt-section">
+        <h3 class="settings-section-title">
+          Cleanr Prompt Template
+          <button id="reset-cleanr-btn" class="settings-reset-link">Reset to default</button>
+        </h3>
+        <p class="settings-hint">Cleans a reading-order section into a <strong>verbatim delete + reorder</strong> body (never reworded) plus references-with-context. Sections are cleaned concurrently and aligned back to source coordinates. Placeholder: <code>{{rawText}}</code></p>
+        <textarea id="setting-cleanr-prompt" class="settings-prompt-textarea" spellcheck="false"></textarea>
+      </div>
+
+      <div class="settings-section" id="questionr-prompt-section" style="display:none">
+        <h3 class="settings-section-title">
+          Questionr Prompt — Seed (most-shared question)
+          <button id="reset-questionr-seed-btn" class="settings-reset-link">Reset to default</button>
+        </h3>
+        <p class="settings-hint">Placeholders: <code>{{docCount}}</code>, <code>{{docSections}}</code></p>
+        <textarea id="setting-questionr-seed" class="settings-prompt-textarea" spellcheck="false"></textarea>
+        <h3 class="settings-section-title" style="margin-top:14px">
+          Questionr Prompt — Recursion (split into two)
+          <button id="reset-questionr-recursion-btn" class="settings-reset-link">Reset to default</button>
+        </h3>
+        <p class="settings-hint">Placeholders: <code>{{docCount}}</code>, <code>{{docSections}}</code>, <code>{{seedQuestion}}</code></p>
+        <textarea id="setting-questionr-recursion" class="settings-prompt-textarea" spellcheck="false"></textarea>
+      </div>
+
+      <div class="settings-section" id="vennr-prompt-section">
+        <h3 class="settings-section-title">
+          Vennr Prompt Template
+          <button id="reset-prompt-btn" class="settings-reset-link">Reset to default</button>
+        </h3>
+        <p class="settings-hint">Edits the template for the current document count (2 docs vs 3+). Placeholders: <code>{{docCount}}</code>, <code>{{docSections}}</code></p>
+        <textarea id="setting-vennr-prompt" class="settings-prompt-textarea" spellcheck="false"></textarea>
+      </div>
+
+      <div class="settings-section" id="treemappr-prompt-section" style="display:none">
+        <h3 class="settings-section-title">
+          Treemappr Agreement Prompt — 2 documents
+          <button id="reset-treemappr-agree-pair-btn" class="settings-reset-link">Reset to default</button>
+        </h3>
+        <p class="settings-hint">Sent once per shared point that exactly two documents address, to rate their positions on a <b>signed −1..1 scale</b> (+1 same position, 0 neutral/orthogonal, −1 opposed; disagreement stays in the union). Placeholders: <code>{{k}}</code> (doc count), <code>{{kMinus1}}</code>, <code>{{labels}}</code> (document labels, e.g. A, B), <code>{{label}}</code> (the point/question), <code>{{materials}}</code> (per-document material).</p>
+        <textarea id="setting-treemappr-agree-pair" class="settings-prompt-textarea" spellcheck="false"></textarea>
+
+        <h3 class="settings-section-title" style="margin-top:1.25rem">
+          Treemappr Agreement Prompt — 3+ documents
+          <button id="reset-treemappr-agree-multi-btn" class="settings-reset-link">Reset to default</button>
+        </h3>
+        <p class="settings-hint">Sent once per shared point that three or more documents address. Returns the most-similar and least-similar pair scores on the same signed −1..1 scale. Same placeholders as above.</p>
+        <textarea id="setting-treemappr-agree-multi" class="settings-prompt-textarea" spellcheck="false"></textarea>
+      </div>
+
+      <div class="settings-section" id="config-presets-section" style="display:none">
+        <h3 class="settings-section-title">Configuration Presets</h3>
+        <div class="config-presets-row">
+          <select id="config-preset-select" class="settings-select config-preset-select">
+            <option value="" disabled selected>Select a preset...</option>
+          </select>
+          <button id="config-preset-load" class="secondary-btn">Load</button>
+          <button id="config-preset-delete" class="secondary-btn config-preset-delete">✕</button>
+        </div>
+        <div class="config-presets-row">
+          <input type="text" id="config-preset-name" class="text-input config-preset-name" placeholder="Preset name..." autocomplete="off">
+          <button id="config-preset-save" class="secondary-btn">Save As</button>
+        </div>
+      </div>
+
+      <div class="settings-footer">
+        <button id="settings-save-btn" class="primary-btn">Save</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Tooltip (injected dynamically) -->
 
-  <script src="app.js?v=5"></script>
+  <script src="prep-align.js?v=101"></script>
+  <script src="prep-fallback.js?v=101"></script>
+  <script src="prep-segment.js?v=101"></script>
+  <script src="prep-pending.js?v=102"></script>
+  <script src="prep-resolve.js?v=101"></script>
+  <script src="questionr-partition.js?v=101"></script>
+  <script src="treemappr-layout.js?v=111"></script>
+  <script src="treemappr-ssi.js?v=6"></script>
+  <script src="dependr-core.js?v=2"></script>
+  <script src="transformr-core.js?v=1"></script>
+  <script src="transformr-engines.js?v=1"></script>
+  <script src="app.js?v=155"></script>
 </body>
 </html>
