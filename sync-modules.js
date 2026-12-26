@@ -11,7 +11,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const MODULES = ["prep-align", "prep-segment", "questionr-partition", "prep-fallback", "prep-pending", "prep-redact", "treemappr-ssi", "testr-core", "factcheckr-core"];
+const MODULES = ["prep-align", "prep-segment", "questionr-partition", "prep-fallback", "prep-pending", "prep-redact", "treemappr-ssi", "testr-core", "factcheckr-core", "tab-order"];
 
 const banner = (name) =>
   `/* AUTO-SYNCED from public/${name}.js by sync-modules.js — DO NOT EDIT here; ` +

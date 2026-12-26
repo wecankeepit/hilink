@@ -1,0 +1,237 @@
+{
+ "schemaVersion": 1,
+ "mode": "atomizr",
+ "format": "atomizr",
+ "metadata": {
+  "createdAt": "2026-12-26T00:00:00.000Z",
+  "model": "a worked example",
+  "complete": true,
+  "atomCount": 17,
+  "referenceCount": 0,
+  "levelCount": 3,
+  "targetLevel": 3,
+  "track": "main"
+ },
+ "document": {
+  "text": "Four score and seven years ago our fathers brought forth on this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal.\n\nNow we are engaged in a great civil war, testing whether that nation, or any nation so conceived and so dedicated, can long endure. We are met on a great battle-field of that war. We have come to dedicate a portion of that field, as a final resting place for those who here gave their lives that that nation might live. It is altogether fitting and proper that we should do this.\n\nBut, in a larger sense, we can not dedicate -- we can not consecrate -- we can not hallow -- this ground. The brave men, living and dead, who struggled here, have consecrated it, far above our poor power to add or detract. The world will little note, nor long remember what we say here, but it can never forget what they did here. It is for us the living, rather, to be dedicated here to the unfinished work which they who fought here have thus far so nobly advanced. It is rather for us to be here dedicated to the great task remaining before us -- that from these honored dead we take increased devotion to that cause for which they gave the last full measure of devotion -- that we here highly resolve that these dead shall not have died in vain -- that this nation, under God, shall have a new birth of freedom -- and that government of the people, by the people, for the people, shall not perish from the earth."
+ },
+ "atoms": [
+  {
+   "id": 0,
+   "ordinal": 0,
+   "sentence": "Eighty-seven years before this speech, the founders created a new nation in North America.",
+   "spans": [
+    "Four score and seven years ago our fathers brought forth on this continent, a new nation,"
+   ]
+  },
+  {
+   "id": 1,
+   "ordinal": 1,
+   "sentence": "The nation was conceived in liberty.",
+   "spans": [
+    "conceived in Liberty,"
+   ]
+  },
+  {
+   "id": 2,
+   "ordinal": 2,
+   "sentence": "The nation was dedicated to the proposition that all men are created equal.",
+   "spans": [
+    "and dedicated to the proposition that all men are created equal."
+   ]
+  },
+  {
+   "id": 3,
+   "ordinal": 3,
+   "sentence": "The nation is now fighting a great civil war.",
+   "spans": [
+    "Now we are engaged in a great civil war,"
+   ]
+  },
+  {
+   "id": 4,
+   "ordinal": 4,
+   "sentence": "The war tests whether a nation with those founding commitments can last.",
+   "spans": [
+    "testing whether that nation, or any nation so conceived and so dedicated, can long endure."
+   ]
+  },
+  {
+   "id": 5,
+   "ordinal": 5,
+   "sentence": "The speaker and the audience are gathered on a great battlefield of that war.",
+   "spans": [
+    "We are met on a great battle-field of that war."
+   ]
+  },
+  {
+   "id": 6,
+   "ordinal": 6,
+   "sentence": "They have come to dedicate part of the battlefield as a cemetery for the soldiers who died to save the nation.",
+   "spans": [
+    "We have come to dedicate a portion of that field, as a final resting place for those who here gave their lives that that nation might live."
+   ]
+  },
+  {
+   "id": 7,
+   "ordinal": 7,
+   "sentence": "Dedicating the cemetery is fitting and proper.",
+   "spans": [
+    "It is altogether fitting and proper that we should do this."
+   ]
+  },
+  {
+   "id": 8,
+   "ordinal": 8,
+   "sentence": "In a larger sense, the living cannot dedicate, consecrate or hallow the battlefield.",
+   "spans": [
+    "But, in a larger sense, we can not dedicate -- we can not consecrate -- we can not hallow -- this ground."
+   ]
+  },
+  {
+   "id": 9,
+   "ordinal": 9,
+   "sentence": "The men who fought there have already consecrated it, beyond the power of the living to add or detract.",
+   "spans": [
+    "The brave men, living and dead, who struggled here, have consecrated it, far above our poor power to add or detract."
+   ]
+  },
+  {
+   "id": 10,
+   "ordinal": 10,
+   "sentence": "The world will take little notice of the words spoken at the ceremony.",
+   "spans": [
+    "The world will little note, nor long remember what we say here,"
+   ]
+  },
+  {
+   "id": 11,
+   "ordinal": 11,
+   "sentence": "The world can never forget what the soldiers did there.",
+   "spans": [
+    "but it can never forget what they did here."
+   ]
+  },
+  {
+   "id": 12,
+   "ordinal": 12,
+   "sentence": "The living should dedicate themselves to the work the soldiers left unfinished.",
+   "spans": [
+    "It is for us the living, rather, to be dedicated here to the unfinished work which they who fought here have thus far so nobly advanced."
+   ]
+  },
+  {
+   "id": 13,
+   "ordinal": 13,
+   "sentence": "The living should take from the dead a greater devotion to the cause they died for.",
+   "spans": [
+    "It is rather for us to be here dedicated to the great task remaining before us -- that from these honored dead we take increased devotion to that cause for which they gave the last full measure of devotion"
+   ]
+  },
+  {
+   "id": 14,
+   "ordinal": 14,
+   "sentence": "The living should resolve that the soldiers did not die in vain.",
+   "spans": [
+    "that we here highly resolve that these dead shall not have died in vain"
+   ]
+  },
+  {
+   "id": 15,
+   "ordinal": 15,
+   "sentence": "The nation should have a new birth of freedom under God.",
+   "spans": [
+    "that this nation, under God, shall have a new birth of freedom"
+   ]
+  },
+  {
+   "id": 16,
+   "ordinal": 16,
+   "sentence": "Government of the people, by the people and for the people should not perish.",
+   "spans": [
+    "and that government of the people, by the people, for the people, shall not perish from the earth."
+   ]
+  }
+ ],
+ "levels": [
+  [
+   {
+    "id": 0,
+    "ordinal": 0,
+    "sentence": "The nation was founded on liberty and equality.",
+    "sources": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "id": 1,
+    "ordinal": 1,
+    "sentence": "The civil war tests whether such a nation can last.",
+    "sources": [
+     3,
+     4
+    ]
+   },
+   {
+    "id": 2,
+    "ordinal": 2,
+    "sentence": "It is right to give the soldiers who died a cemetery on the battlefield.",
+    "sources": [
+     5,
+     6,
+     7
+    ]
+   },
+   {
+    "id": 3,
+    "ordinal": 3,
+    "sentence": "What the soldiers did honors the ground more than any words could.",
+    "sources": [
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   {
+    "id": 4,
+    "ordinal": 4,
+    "sentence": "The living must finish the soldiers' work, so that freedom and government by the people survive.",
+    "sources": [
+     12,
+     13,
+     14,
+     15,
+     16
+    ]
+   }
+  ],
+  [
+   {
+    "id": 0,
+    "ordinal": 0,
+    "sentence": "The war tests whether a nation founded on liberty and equality can last.",
+    "sources": [
+     0,
+     1
+    ]
+   },
+   {
+    "id": 1,
+    "ordinal": 1,
+    "sentence": "The way to honor the dead is to finish their work.",
+    "sources": [
+     2,
+     3,
+     4
+    ]
+   }
+  ]
+ ],
+ "references": [],
+ "levelsMeta": [],
+ "track": "main",
+ "targetLevel": 3
+}

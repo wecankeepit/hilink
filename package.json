@@ -6,6 +6,6 @@
   "scripts": {
     "sync": "node sync-modules.js",
     "test": "for t in test_*.js; do node \"$t\" || exit 1; done",
-    "deploy": "npm test && firebase deploy --only hosting,functions"
+    "deploy": "npm test && firebase deploy --only hosting,functions,firestore:rules"
   }
 }

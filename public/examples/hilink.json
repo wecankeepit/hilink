@@ -1,0 +1,82 @@
+{
+ "format": "hilink",
+ "metadata": {
+  "createdAt": "2026-12-26T00:00:00.000Z",
+  "model": "a worked example",
+  "complete": true
+ },
+ "documents": [
+  {
+   "label": "A",
+   "text": "# The Lamb\n## William Blake (Songs of Innocence, 1789)\n\nLittle Lamb who made thee\nDost thou know who made thee\nGave thee life & bid thee feed.\nBy the stream & o'er the mead;\nGave thee clothing of delight,\nSoftest clothing wooly bright;\nGave thee such a tender voice,\nMaking all the vales rejoice!\nLittle Lamb who made thee\nDost thou know who made thee\n\nLittle Lamb I'll tell thee,\nLittle Lamb I'll tell thee!\nHe is called by thy name,\nFor he calls himself a Lamb:\nHe is meek & he is mild,\nHe became a little child:\nI a child & thou a lamb,\nWe are called by his name.\nLittle Lamb God bless thee.\nLittle Lamb God bless thee."
+  },
+  {
+   "label": "B",
+   "text": "# The Tyger\n## William Blake (Songs of Experience, 1794)\n\nTyger Tyger, burning bright,\nIn the forests of the night;\nWhat immortal hand or eye,\nCould frame thy fearful symmetry?\n\nIn what distant deeps or skies,\nBurnt the fire of thine eyes?\nOn what wings dare he aspire?\nWhat the hand, dare seize the fire?\n\nAnd what shoulder, & what art,\nCould twist the sinews of thy heart?\nAnd when thy heart began to beat,\nWhat dread hand? & what dread feet?\n\nWhat the hammer? what the chain,\nIn what furnace was thy brain?\nWhat the anvil? what dread grasp,\nDare its deadly terrors clasp!\n\nWhen the stars threw down their spears\nAnd water'd heaven with their tears:\nDid he smile his work to see?\nDid he who made the Lamb make thee?\n\nTyger Tyger burning bright,\nIn the forests of the night:\nWhat immortal hand or eye,\nDare frame thy fearful symmetry?"
+  }
+ ],
+ "hilinks": [
+  {
+   "id": 1,
+   "a": [
+    "Little Lamb who made thee"
+   ],
+   "b": [
+    "Did he who made the Lamb make thee?"
+   ],
+   "type": "touch",
+   "score": 96,
+   "desc": "The Tyger answers The Lamb by name. One poem asks who made the lamb; the other asks whether the same maker could have made the tiger."
+  },
+  {
+   "id": 2,
+   "a": [
+    "Gave thee clothing of delight,",
+    "Softest clothing wooly bright;"
+   ],
+   "b": [
+    "What the hammer? what the chain,",
+    "What the anvil? what dread grasp,"
+   ],
+   "type": "touch",
+   "score": 82,
+   "desc": "Two pictures of making. The lamb is dressed; the tiger is forged."
+  },
+  {
+   "id": 3,
+   "a": [
+    "Little Lamb I'll tell thee,"
+   ],
+   "b": [
+    "Tyger Tyger, burning bright,"
+   ],
+   "type": "echo",
+   "score": 71,
+   "desc": "The same way of speaking: a short, sung address to an animal that cannot reply."
+  },
+  {
+   "id": 4,
+   "a": [
+    "He is called by thy name,"
+   ],
+   "b": [
+    "What immortal hand or eye,"
+   ],
+   "type": "nest",
+   "score": 64,
+   "desc": "The Tyger's open question about the maker has room for The Lamb's one named answer."
+  },
+  {
+   "id": 5,
+   "a": [
+    "Making all the vales rejoice!"
+   ],
+   "b": [
+    "And water'd heaven with their tears:"
+   ],
+   "type": "echo",
+   "score": 55,
+   "desc": "In both, the world around the creature responds. The valleys rejoice at the lamb, and the stars weep over the tiger."
+  }
+ ]
+}

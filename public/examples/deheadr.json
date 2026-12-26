@@ -1,0 +1,80 @@
+{
+ "schemaVersion": 1,
+ "mode": "deheadr",
+ "document": {
+  "text": "ON THE ORIGIN OF SPECIES\n\nCHAPTER III.\nSTRUGGLE FOR EXISTENCE.\n\nBears on natural selection.\n\nBefore entering on the subject of this chapter, I must make a few preliminary remarks, to show how the struggle for existence bears on Natural Selection. It has been seen in the last chapter that amongst organic beings in a state of nature there is some individual variability; indeed I am not aware that this has ever been disputed.\n\n60\n\nCHAP. III.          STRUGGLE FOR EXISTENCE.          61\n\nAgain, it may be asked, how is it that varieties, which I have called incipient species, become ultimately converted into good and distinct species, which in most cases obviously differ from each other far more than do the varieties of the same species?\n\nAll these results, as we shall more fully see in the next chapter, follow inevitably from the struggle for life. Owing to this struggle for life, any variation, however slight and from whatever cause proceeding, if it be in any degree profitable to an individual of any species, in its infinitely complex relations to other organic beings and to external nature, will tend to the preservation of that individual, and will generally be inherited by its offspring."
+ },
+ "blocks": [
+  {
+   "id": 0,
+   "ordinal": 0,
+   "role": "heading",
+   "label": "title",
+   "span": "ON THE ORIGIN OF SPECIES\n\n",
+   "kept": false
+  },
+  {
+   "id": 1,
+   "ordinal": 1,
+   "role": "heading",
+   "label": "chapter heading",
+   "span": "CHAPTER III.\nSTRUGGLE FOR EXISTENCE.\n\n",
+   "kept": false
+  },
+  {
+   "id": 2,
+   "ordinal": 2,
+   "role": "heading",
+   "label": "chapter contents",
+   "span": "Bears on natural selection.\n\n",
+   "kept": false
+  },
+  {
+   "id": 3,
+   "ordinal": 3,
+   "role": "body",
+   "label": "paragraph",
+   "span": "Before entering on the subject of this chapter, I must make a few preliminary remarks, to show how the struggle for existence bears on Natural Selection. It has been seen in the last chapter that amongst organic beings in a state of nature there is some individual variability; indeed I am not aware that this has ever been disputed.\n\n",
+   "kept": true
+  },
+  {
+   "id": 4,
+   "ordinal": 4,
+   "role": "heading",
+   "label": "page number",
+   "span": "60\n\n",
+   "kept": false
+  },
+  {
+   "id": 5,
+   "ordinal": 5,
+   "role": "heading",
+   "label": "running head",
+   "span": "CHAP. III.          STRUGGLE FOR EXISTENCE.          61\n\n",
+   "kept": false
+  },
+  {
+   "id": 6,
+   "ordinal": 6,
+   "role": "body",
+   "label": "paragraph",
+   "span": "Again, it may be asked, how is it that varieties, which I have called incipient species, become ultimately converted into good and distinct species, which in most cases obviously differ from each other far more than do the varieties of the same species?\n\n",
+   "kept": true
+  },
+  {
+   "id": 7,
+   "ordinal": 7,
+   "role": "body",
+   "label": "paragraph",
+   "span": "All these results, as we shall more fully see in the next chapter, follow inevitably from the struggle for life. Owing to this struggle for life, any variation, however slight and from whatever cause proceeding, if it be in any degree profitable to an individual of any species, in its infinitely complex relations to other organic beings and to external nature, will tend to the preservation of that individual, and will generally be inherited by its offspring.",
+   "kept": true
+  }
+ ],
+ "clean": "Before entering on the subject of this chapter, I must make a few preliminary remarks, to show how the struggle for existence bears on Natural Selection. It has been seen in the last chapter that amongst organic beings in a state of nature there is some individual variability; indeed I am not aware that this has ever been disputed.\n\nAgain, it may be asked, how is it that varieties, which I have called incipient species, become ultimately converted into good and distinct species, which in most cases obviously differ from each other far more than do the varieties of the same species?\n\nAll these results, as we shall more fully see in the next chapter, follow inevitably from the struggle for life. Owing to this struggle for life, any variation, however slight and from whatever cause proceeding, if it be in any degree profitable to an individual of any species, in its infinitely complex relations to other organic beings and to external nature, will tend to the preservation of that individual, and will generally be inherited by its offspring.",
+ "metadata": {
+  "generatedAt": "2026-12-26T00:00:00.000Z",
+  "blockCount": 8,
+  "keptCount": 3,
+  "strippedCount": 5
+ }
+}

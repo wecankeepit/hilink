@@ -11,6 +11,7 @@ const { cleanSection, reconcileReferences } = require("./cleanr-v2");
 const cleanrV3 = require("./cleanr-v3");
 const cleanrRefBlocks = require("./cleanr-refblocks");
 const cleanrPipeline = require("./cleanr-pipeline");
+const { handleTabUse } = require("./tab-use");
 
 /**
  * Run a long async producer, streaming a whitespace heartbeat (~every 15s) so
@@ -984,4 +985,13 @@ exports.factcheckrRun = onRequest(
       prompt: prompt || null,
     }), "Factcheckr run failed");
   }
+);
+
+/** POST /api/tabs/use {"tab"} — moves that tab to the front of the site's tab order. */
+exports.tabUse = onRequest({ maxInstances: 2 }, (req, res) =>
+  handleTabUse(req, res, () => {
+    const admin = require("firebase-admin");
+    if (!admin.apps.length) admin.initializeApp();
+    return admin.firestore();
+  })
 );

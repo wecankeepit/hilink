@@ -1,0 +1,157 @@
+{
+ "format": "factcheckr",
+ "schemaVersion": 1,
+ "metadata": {
+  "createdAt": "2026-12-26T00:00:00.000Z",
+  "model": "a worked example",
+  "complete": true
+ },
+ "documents": [
+  {
+   "label": "A",
+   "text": "William Blake was born in London on 28 November 1757. At fourteen he was apprenticed to the engraver James Basire. He married Catherine Boucher in 1782.\n\nHe published Songs of Innocence in 1789. Songs of Experience followed eight years later, in 1794. The Tyger, the best-known poem in Songs of Innocence, asks what kind of maker could frame so fearful an animal.\n\nBlake died on 12 August 1827, aged 69. No English poet has written anything more beautiful."
+  }
+ ],
+ "steps": [
+  {
+   "label": "A-S1",
+   "doc": "A",
+   "phase": 1,
+   "verdict": "no-error-found",
+   "class": "external",
+   "selections": [
+    "William Blake was born in London on 28 November 1757."
+   ],
+   "claim": "Blake was born in London on 28 November 1757."
+  },
+  {
+   "label": "A-S2",
+   "doc": "A",
+   "phase": 1,
+   "verdict": "no-error-found",
+   "class": "external",
+   "selections": [
+    "At fourteen he was apprenticed to the engraver James Basire."
+   ],
+   "claim": "Blake was apprenticed to James Basire at fourteen."
+  },
+  {
+   "label": "A-S3",
+   "doc": "A",
+   "phase": 1,
+   "verdict": "no-error-found",
+   "class": "external",
+   "selections": [
+    "He married Catherine Boucher in 1782."
+   ],
+   "claim": "Blake married Catherine Boucher in 1782."
+  },
+  {
+   "label": "A-S4",
+   "doc": "A",
+   "phase": 1,
+   "verdict": "no-error-found",
+   "class": "external",
+   "selections": [
+    "He published Songs of Innocence in 1789."
+   ],
+   "claim": "Songs of Innocence was published in 1789."
+  },
+  {
+   "label": "A-S5",
+   "doc": "A",
+   "phase": 1,
+   "verdict": "error",
+   "class": "arithmetic",
+   "selections": [
+    "Songs of Experience followed eight years later, in 1794."
+   ],
+   "claim": "Songs of Experience came out in 1794, eight years after Songs of Innocence.",
+   "candidate": {
+    "summary": "The gap does not match the two dates in the text.",
+    "disproof": {
+     "trueAlternative": "Songs of Experience followed five years later.",
+     "evidence": {
+      "premises": [
+       "Songs of Innocence: 1789",
+       "Songs of Experience: 1794"
+      ],
+      "derivation": "1794 − 1789 = 5, not 8"
+     }
+    }
+   }
+  },
+  {
+   "label": "A-S6",
+   "doc": "A",
+   "phase": 1,
+   "verdict": "error",
+   "class": "external",
+   "selections": [
+    "The Tyger, the best-known poem in Songs of Innocence,"
+   ],
+   "claim": "The Tyger is in Songs of Innocence.",
+   "candidate": {
+    "summary": "The poem is in the other book.",
+    "disproof": {
+     "trueAlternative": "The Tyger is in Songs of Experience.",
+     "existenceProof": "The table of contents lists The Tyger under Songs of Experience.",
+     "evidence": {
+      "sources": [
+       {
+        "title": "Songs of Innocence and of Experience, Project Gutenberg",
+        "url": "https://www.gutenberg.org/ebooks/1934"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "label": "A-S7",
+   "doc": "A",
+   "phase": 1,
+   "verdict": "no-error-found",
+   "class": "external",
+   "selections": [
+    "asks what kind of maker could frame so fearful an animal."
+   ],
+   "claim": "The Tyger asks what kind of maker could frame the animal."
+  },
+  {
+   "label": "A-S8",
+   "doc": "A",
+   "phase": 1,
+   "verdict": "no-error-found",
+   "class": "external",
+   "selections": [
+    "Blake died on 12 August 1827, aged 69."
+   ],
+   "claim": "Blake died on 12 August 1827 at the age of 69."
+  },
+  {
+   "label": "A-S9",
+   "doc": "A",
+   "phase": 1,
+   "verdict": "uncheckable",
+   "class": "uncheckable",
+   "selections": [
+    "No English poet has written anything more beautiful."
+   ],
+   "claim": "No English poet has written anything more beautiful.",
+   "verdictReason": "a matter of taste"
+  }
+ ],
+ "promptSteps": [],
+ "crossDoc": [],
+ "summary": {
+  "clean": false,
+  "errorsTotal": 2,
+  "perDoc": {
+   "A": {
+    "steps": 9,
+    "errors": 2
+   }
+  }
+ }
+}

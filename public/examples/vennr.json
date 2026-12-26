@@ -1,0 +1,226 @@
+{
+ "version": 4,
+ "format": "vennr",
+ "metadata": {
+  "createdAt": "2026-12-26T00:00:00.000Z",
+  "model": "a worked example",
+  "complete": true,
+  "docCount": 3,
+  "resultCount": 9,
+  "intersectionOnly": false
+ },
+ "documents": [
+  {
+   "label": "A",
+   "text": "# The Lamb\n## William Blake (Songs of Innocence, 1789)\n\nLittle Lamb who made thee\nDost thou know who made thee\nGave thee life & bid thee feed.\nBy the stream & o'er the mead;\nGave thee clothing of delight,\nSoftest clothing wooly bright;\nGave thee such a tender voice,\nMaking all the vales rejoice!\nLittle Lamb who made thee\nDost thou know who made thee\n\nLittle Lamb I'll tell thee,\nLittle Lamb I'll tell thee!\nHe is called by thy name,\nFor he calls himself a Lamb:\nHe is meek & he is mild,\nHe became a little child:\nI a child & thou a lamb,\nWe are called by his name.\nLittle Lamb God bless thee.\nLittle Lamb God bless thee."
+  },
+  {
+   "label": "B",
+   "text": "# The Tyger\n## William Blake (Songs of Experience, 1794)\n\nTyger Tyger, burning bright,\nIn the forests of the night;\nWhat immortal hand or eye,\nCould frame thy fearful symmetry?\n\nIn what distant deeps or skies,\nBurnt the fire of thine eyes?\nOn what wings dare he aspire?\nWhat the hand, dare seize the fire?\n\nAnd what shoulder, & what art,\nCould twist the sinews of thy heart?\nAnd when thy heart began to beat,\nWhat dread hand? & what dread feet?\n\nWhat the hammer? what the chain,\nIn what furnace was thy brain?\nWhat the anvil? what dread grasp,\nDare its deadly terrors clasp!\n\nWhen the stars threw down their spears\nAnd water'd heaven with their tears:\nDid he smile his work to see?\nDid he who made the Lamb make thee?\n\nTyger Tyger burning bright,\nIn the forests of the night:\nWhat immortal hand or eye,\nDare frame thy fearful symmetry?"
+  },
+  {
+   "label": "C",
+   "text": "# The Fly\n## William Blake (Songs of Experience, 1794)\n\nLittle Fly,\nThy summer's play\nMy thoughtless hand\nHas brushed away.\n\nAm not I\nA fly like thee?\nOr art not thou\nA man like me?\n\nFor I dance,\nAnd drink, and sing,\nTill some blind hand\nShall brush my wing.\n\nIf thought is life\nAnd strength and breath,\nAnd the want\nOf thought is death;\n\nThen am I\nA happy fly.\nIf I live,\nOr if I die."
+  }
+ ],
+ "results": [
+  {
+   "id": 0,
+   "documents": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groupKey": "A,B,C",
+   "title": "Speaking to an animal",
+   "description": "A speaker addresses a creature that cannot answer.",
+   "selections": {
+    "A": [
+     "Little Lamb who made thee"
+    ],
+    "B": [
+     "Tyger Tyger, burning bright,"
+    ],
+    "C": [
+     "Little Fly,"
+    ]
+   },
+   "agreement": {
+    "mostSimilar": {
+     "pair": [
+      "A",
+      "C"
+     ],
+     "score": 0.9
+    },
+    "leastSimilar": {
+     "pair": [
+      "A",
+      "B"
+     ],
+     "score": 0.4
+    }
+   },
+   "rationale": "All three open by naming a creature to its face. The lamb and the fly are called little; the tiger is called burning."
+  },
+  {
+   "id": 1,
+   "documents": [
+    "A",
+    "B"
+   ],
+   "groupKey": "A,B",
+   "title": "Who made the creature",
+   "description": "Whether the maker can be known.",
+   "selections": {
+    "A": [
+     "Dost thou know who made thee",
+     "He is called by thy name,",
+     "For he calls himself a Lamb:"
+    ],
+    "B": [
+     "What immortal hand or eye,",
+     "Did he who made the Lamb make thee?"
+    ]
+   },
+   "agreement": {
+    "score": -0.5
+   },
+   "rationale": "Both ask who the maker is. The Lamb answers. The Tyger asks from start to finish and gets no answer."
+  },
+  {
+   "id": 2,
+   "documents": [
+    "A",
+    "C"
+   ],
+   "groupKey": "A,C",
+   "title": "Speaker and creature are alike",
+   "description": "The speaker sees himself in the animal.",
+   "selections": {
+    "A": [
+     "I a child & thou a lamb,",
+     "We are called by his name."
+    ],
+    "C": [
+     "Am not I",
+     "A fly like thee?",
+     "Or art not thou",
+     "A man like me?"
+    ]
+   },
+   "agreement": {
+    "score": 0.8
+   },
+   "rationale": "Both put speaker and creature on the same footing. The Lamb says so because they share a maker; The Fly, because they share a fate."
+  },
+  {
+   "id": 3,
+   "documents": [
+    "B",
+    "C"
+   ],
+   "groupKey": "B,C",
+   "title": "A hand with power over a life",
+   "description": "A hand stands for whatever makes or ends the creature.",
+   "selections": {
+    "B": [
+     "What the hand, dare seize the fire?",
+     "What dread hand? & what dread feet?"
+    ],
+    "C": [
+     "My thoughtless hand",
+     "Has brushed away.",
+     "Till some blind hand",
+     "Shall brush my wing."
+    ]
+   },
+   "agreement": {
+    "score": -0.3
+   },
+   "rationale": "Both picture power as a hand. The Tyger's hand is daring and skilled, and it makes. The Fly's is thoughtless and blind, and it kills."
+  },
+  {
+   "id": 4,
+   "documents": [
+    "A"
+   ],
+   "groupKey": "A",
+   "title": "Gifts to the lamb",
+   "description": "Life, food, clothing and a voice are all given.",
+   "selections": {
+    "A": [
+     "Gave thee life & bid thee feed.",
+     "Gave thee clothing of delight,",
+     "Softest clothing wooly bright;",
+     "Gave thee such a tender voice,"
+    ]
+   }
+  },
+  {
+   "id": 5,
+   "documents": [
+    "A"
+   ],
+   "groupKey": "A",
+   "title": "A blessing",
+   "description": "The Lamb closes by blessing the creature.",
+   "selections": {
+    "A": [
+     "Little Lamb God bless thee."
+    ]
+   }
+  },
+  {
+   "id": 6,
+   "documents": [
+    "B"
+   ],
+   "groupKey": "B",
+   "title": "The maker as a blacksmith",
+   "description": "The tiger is forged with hammer, chain, furnace and anvil.",
+   "selections": {
+    "B": [
+     "What the hammer? what the chain,",
+     "In what furnace was thy brain?",
+     "What the anvil? what dread grasp,"
+    ]
+   }
+  },
+  {
+   "id": 7,
+   "documents": [
+    "B"
+   ],
+   "groupKey": "B",
+   "title": "The stars weep",
+   "description": "Heaven reacts to the tiger, and the poem asks whether its maker was pleased.",
+   "selections": {
+    "B": [
+     "When the stars threw down their spears",
+     "And water'd heaven with their tears:",
+     "Did he smile his work to see?"
+    ]
+   }
+  },
+  {
+   "id": 8,
+   "documents": [
+    "C"
+   ],
+   "groupKey": "C",
+   "title": "Thought as life",
+   "description": "If thinking is living, the speaker is content either way.",
+   "selections": {
+    "C": [
+     "If thought is life",
+     "And strength and breath,",
+     "Then am I",
+     "A happy fly.",
+     "If I live,",
+     "Or if I die."
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,467 @@
+{
+ "schemaVersion": 1,
+ "format": "dependr",
+ "metadata": {
+  "createdAt": "2026-12-26T00:00:00.000Z",
+  "model": "a worked example",
+  "level": 1,
+  "chunkCount": 15,
+  "rootCount": 3,
+  "linkCount": 17,
+  "cycleBreaks": 0,
+  "callCount": {
+   "link": 0,
+   "retries": 0,
+   "atomizr": 0,
+   "summarize": 0
+  },
+  "generationTimeMs": 0,
+  "source": "paste"
+ },
+ "document": {
+  "text": "We hold these truths to be self-evident, that all men are created equal, that they are endowed by their Creator with certain unalienable Rights, that among these are Life, Liberty and the pursuit of Happiness.--That to secure these rights, Governments are instituted among Men, deriving their just powers from the consent of the governed, --That whenever any Form of Government becomes destructive of these ends, it is the Right of the People to alter or to abolish it, and to institute new Government, laying its foundation on such principles and organizing its powers in such form, as to them shall seem most likely to effect their Safety and Happiness. Prudence, indeed, will dictate that Governments long established should not be changed for light and transient causes; and accordingly all experience hath shewn, that mankind are more disposed to suffer, while evils are sufferable, than to right themselves by abolishing the forms to which they are accustomed. But when a long train of abuses and usurpations, pursuing invariably the same Object evinces a design to reduce them under absolute Despotism, it is their right, it is their duty, to throw off such Government, and to provide new Guards for their future security.--Such has been the patient sufferance of these Colonies; and such is now the necessity which constrains them to alter their former Systems of Government. The history of the present King of Great Britain is a history of repeated injuries and usurpations, all having in direct object the establishment of an absolute Tyranny over these States. To prove this, let Facts be submitted to a candid world."
+ },
+ "preprocess": null,
+ "atomizr": {
+  "atoms": [
+   {
+    "id": 0,
+    "ordinal": 0,
+    "sentence": "All men are created equal.",
+    "spans": [
+     "all men are created equal,"
+    ]
+   },
+   {
+    "id": 1,
+    "ordinal": 1,
+    "sentence": "All men have certain unalienable rights, given by their Creator.",
+    "spans": [
+     "that they are endowed by their Creator with certain unalienable Rights,"
+    ]
+   },
+   {
+    "id": 2,
+    "ordinal": 2,
+    "sentence": "These rights include life, liberty and the pursuit of happiness.",
+    "spans": [
+     "that among these are Life, Liberty and the pursuit of Happiness."
+    ]
+   },
+   {
+    "id": 3,
+    "ordinal": 3,
+    "sentence": "Governments exist to secure these rights.",
+    "spans": [
+     "That to secure these rights, Governments are instituted among Men,"
+    ]
+   },
+   {
+    "id": 4,
+    "ordinal": 4,
+    "sentence": "Governments get their just powers from the consent of the governed.",
+    "spans": [
+     "deriving their just powers from the consent of the governed,"
+    ]
+   },
+   {
+    "id": 5,
+    "ordinal": 5,
+    "sentence": "When a government destroys these ends, the people have the right to alter or abolish it.",
+    "spans": [
+     "That whenever any Form of Government becomes destructive of these ends, it is the Right of the People to alter or to abolish it,"
+    ]
+   },
+   {
+    "id": 6,
+    "ordinal": 6,
+    "sentence": "The people may then set up a new government in the form they think likeliest to keep them safe and happy.",
+    "spans": [
+     "and to institute new Government, laying its foundation on such principles and organizing its powers in such form, as to them shall seem most likely to effect their Safety and Happiness."
+    ]
+   },
+   {
+    "id": 7,
+    "ordinal": 7,
+    "sentence": "Long-established governments should not be changed for light and passing causes.",
+    "spans": [
+     "Prudence, indeed, will dictate that Governments long established should not be changed for light and transient causes;"
+    ]
+   },
+   {
+    "id": 8,
+    "ordinal": 8,
+    "sentence": "Experience shows that people put up with evils they can bear rather than abolish the government they are used to.",
+    "spans": [
+     "and accordingly all experience hath shewn, that mankind are more disposed to suffer, while evils are sufferable, than to right themselves by abolishing the forms to which they are accustomed."
+    ]
+   },
+   {
+    "id": 9,
+    "ordinal": 9,
+    "sentence": "A long train of abuses aimed at absolute despotism gives the people the right and the duty to throw that government off.",
+    "spans": [
+     "But when a long train of abuses and usurpations, pursuing invariably the same Object evinces a design to reduce them under absolute Despotism, it is their right, it is their duty, to throw off such Government,"
+    ]
+   },
+   {
+    "id": 10,
+    "ordinal": 10,
+    "sentence": "The people must then provide new guards for their future security.",
+    "spans": [
+     "and to provide new Guards for their future security."
+    ]
+   },
+   {
+    "id": 11,
+    "ordinal": 11,
+    "sentence": "The colonies have suffered such abuses patiently.",
+    "spans": [
+     "Such has been the patient sufferance of these Colonies;"
+    ]
+   },
+   {
+    "id": 12,
+    "ordinal": 12,
+    "sentence": "The colonies must now change their system of government.",
+    "spans": [
+     "and such is now the necessity which constrains them to alter their former Systems of Government."
+    ]
+   },
+   {
+    "id": 13,
+    "ordinal": 13,
+    "sentence": "The King of Great Britain has repeatedly injured the colonies in order to set up an absolute tyranny over them.",
+    "spans": [
+     "The history of the present King of Great Britain is a history of repeated injuries and usurpations, all having in direct object the establishment of an absolute Tyranny over these States."
+    ]
+   },
+   {
+    "id": 14,
+    "ordinal": 14,
+    "sentence": "The facts that follow prove what the King has done.",
+    "spans": [
+     "To prove this, let Facts be submitted to a candid world."
+    ]
+   }
+  ],
+  "levels": [],
+  "references": [],
+  "levelsMeta": []
+ },
+ "chunks": [
+  {
+   "id": "C0",
+   "level": 1,
+   "ordinal": 0,
+   "sentence": "All men are created equal.",
+   "groundSpans": [
+    "all men are created equal,"
+   ],
+   "elicitation": "ok"
+  },
+  {
+   "id": "C1",
+   "level": 1,
+   "ordinal": 1,
+   "sentence": "All men have certain unalienable rights, given by their Creator.",
+   "groundSpans": [
+    "that they are endowed by their Creator with certain unalienable Rights,"
+   ],
+   "elicitation": "ok"
+  },
+  {
+   "id": "C2",
+   "level": 1,
+   "ordinal": 2,
+   "sentence": "These rights include life, liberty and the pursuit of happiness.",
+   "groundSpans": [
+    "that among these are Life, Liberty and the pursuit of Happiness."
+   ],
+   "elicitation": "ok"
+  },
+  {
+   "id": "C3",
+   "level": 1,
+   "ordinal": 3,
+   "sentence": "Governments exist to secure these rights.",
+   "groundSpans": [
+    "That to secure these rights, Governments are instituted among Men,"
+   ],
+   "elicitation": "ok"
+  },
+  {
+   "id": "C4",
+   "level": 1,
+   "ordinal": 4,
+   "sentence": "Governments get their just powers from the consent of the governed.",
+   "groundSpans": [
+    "deriving their just powers from the consent of the governed,"
+   ],
+   "elicitation": "ok"
+  },
+  {
+   "id": "C5",
+   "level": 1,
+   "ordinal": 5,
+   "sentence": "When a government destroys these ends, the people have the right to alter or abolish it.",
+   "groundSpans": [
+    "That whenever any Form of Government becomes destructive of these ends, it is the Right of the People to alter or to abolish it,"
+   ],
+   "elicitation": "ok"
+  },
+  {
+   "id": "C6",
+   "level": 1,
+   "ordinal": 6,
+   "sentence": "The people may then set up a new government in the form they think likeliest to keep them safe and happy.",
+   "groundSpans": [
+    "and to institute new Government, laying its foundation on such principles and organizing its powers in such form, as to them shall seem most likely to effect their Safety and Happiness."
+   ],
+   "elicitation": "ok"
+  },
+  {
+   "id": "C7",
+   "level": 1,
+   "ordinal": 7,
+   "sentence": "Long-established governments should not be changed for light and passing causes.",
+   "groundSpans": [
+    "Prudence, indeed, will dictate that Governments long established should not be changed for light and transient causes;"
+   ],
+   "elicitation": "ok"
+  },
+  {
+   "id": "C8",
+   "level": 1,
+   "ordinal": 8,
+   "sentence": "Experience shows that people put up with evils they can bear rather than abolish the government they are used to.",
+   "groundSpans": [
+    "and accordingly all experience hath shewn, that mankind are more disposed to suffer, while evils are sufferable, than to right themselves by abolishing the forms to which they are accustomed."
+   ],
+   "elicitation": "ok"
+  },
+  {
+   "id": "C9",
+   "level": 1,
+   "ordinal": 9,
+   "sentence": "A long train of abuses aimed at absolute despotism gives the people the right and the duty to throw that government off.",
+   "groundSpans": [
+    "But when a long train of abuses and usurpations, pursuing invariably the same Object evinces a design to reduce them under absolute Despotism, it is their right, it is their duty, to throw off such Government,"
+   ],
+   "elicitation": "ok"
+  },
+  {
+   "id": "C10",
+   "level": 1,
+   "ordinal": 10,
+   "sentence": "The people must then provide new guards for their future security.",
+   "groundSpans": [
+    "and to provide new Guards for their future security."
+   ],
+   "elicitation": "ok"
+  },
+  {
+   "id": "C11",
+   "level": 1,
+   "ordinal": 11,
+   "sentence": "The colonies have suffered such abuses patiently.",
+   "groundSpans": [
+    "Such has been the patient sufferance of these Colonies;"
+   ],
+   "elicitation": "ok"
+  },
+  {
+   "id": "C12",
+   "level": 1,
+   "ordinal": 12,
+   "sentence": "The colonies must now change their system of government.",
+   "groundSpans": [
+    "and such is now the necessity which constrains them to alter their former Systems of Government."
+   ],
+   "elicitation": "ok"
+  },
+  {
+   "id": "C13",
+   "level": 1,
+   "ordinal": 13,
+   "sentence": "The King of Great Britain has repeatedly injured the colonies in order to set up an absolute tyranny over them.",
+   "groundSpans": [
+    "The history of the present King of Great Britain is a history of repeated injuries and usurpations, all having in direct object the establishment of an absolute Tyranny over these States."
+   ],
+   "elicitation": "ok"
+  },
+  {
+   "id": "C14",
+   "level": 1,
+   "ordinal": 14,
+   "sentence": "The facts that follow prove what the King has done.",
+   "groundSpans": [
+    "To prove this, let Facts be submitted to a candid world."
+   ],
+   "elicitation": "ok"
+  }
+ ],
+ "links": {
+  "1": [
+   {
+    "from": "C1",
+    "to": "C0",
+    "rank": "primary",
+    "order": 0,
+    "why": "Rights that belong to everyone follow from everyone being created equal."
+   },
+   {
+    "from": "C2",
+    "to": "C1",
+    "rank": "primary",
+    "order": 0,
+    "why": "It names some of the rights just claimed."
+   },
+   {
+    "from": "C3",
+    "to": "C1",
+    "rank": "primary",
+    "order": 0,
+    "why": "Without rights to secure, governments would lack this purpose."
+   },
+   {
+    "from": "C4",
+    "to": "C3",
+    "rank": "primary",
+    "order": 0,
+    "why": "The source of just power matters once governments have a purpose."
+   },
+   {
+    "from": "C5",
+    "to": "C3",
+    "rank": "primary",
+    "order": 0,
+    "why": "A government that defeats its purpose loses its reason to exist."
+   },
+   {
+    "from": "C5",
+    "to": "C4",
+    "rank": "secondary",
+    "order": 0,
+    "why": "Power that rests on consent can be withdrawn."
+   },
+   {
+    "from": "C6",
+    "to": "C5",
+    "rank": "primary",
+    "order": 0,
+    "why": "A new government is called for only once the old one can be abolished."
+   },
+   {
+    "from": "C7",
+    "to": "C5",
+    "rank": "primary",
+    "order": 0,
+    "why": "It limits the right to abolish a government."
+   },
+   {
+    "from": "C7",
+    "to": "C8",
+    "rank": "secondary",
+    "order": 0,
+    "why": "Experience shows how people treat bearable evils."
+   },
+   {
+    "from": "C9",
+    "to": "C5",
+    "rank": "primary",
+    "order": 0,
+    "why": "It says when the right to abolish becomes a duty."
+   },
+   {
+    "from": "C9",
+    "to": "C7",
+    "rank": "secondary",
+    "order": 0,
+    "why": "It is the exception to the call for prudence."
+   },
+   {
+    "from": "C10",
+    "to": "C9",
+    "rank": "primary",
+    "order": 0,
+    "why": "New guards are needed only after the old government is thrown off."
+   },
+   {
+    "from": "C11",
+    "to": "C13",
+    "rank": "primary",
+    "order": 0,
+    "why": "There is patience only if there were abuses to suffer."
+   },
+   {
+    "from": "C11",
+    "to": "C8",
+    "rank": "secondary",
+    "order": 0,
+    "why": "The colonies are a case of what experience shows."
+   },
+   {
+    "from": "C12",
+    "to": "C9",
+    "rank": "primary",
+    "order": 0,
+    "why": "The general duty, applied to the colonies."
+   },
+   {
+    "from": "C12",
+    "to": "C13",
+    "rank": "secondary",
+    "order": 0,
+    "why": "The King's record is what makes the duty apply."
+   },
+   {
+    "from": "C14",
+    "to": "C13",
+    "rank": "primary",
+    "order": 0,
+    "why": "The facts are offered as proof of this charge."
+   }
+  ]
+ },
+ "forest": {
+  "level": 1,
+  "parentOf": {
+   "C1": "C0",
+   "C2": "C1",
+   "C3": "C1",
+   "C4": "C3",
+   "C5": "C3",
+   "C6": "C5",
+   "C7": "C5",
+   "C9": "C5",
+   "C10": "C9",
+   "C11": "C13",
+   "C12": "C9",
+   "C14": "C13"
+  },
+  "roots": [
+   "C0",
+   "C8",
+   "C13"
+  ],
+  "subtreeCount": {
+   "C2": 0,
+   "C4": 0,
+   "C6": 0,
+   "C7": 0,
+   "C10": 0,
+   "C12": 0,
+   "C9": 2,
+   "C5": 5,
+   "C3": 7,
+   "C1": 9,
+   "C0": 10,
+   "C8": 0,
+   "C11": 0,
+   "C14": 0,
+   "C13": 2
+  },
+  "cycleBreaks": []
+ }
+}

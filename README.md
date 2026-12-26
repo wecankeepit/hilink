@@ -30,6 +30,11 @@ workflow, and no guarantee of updates.
 | **dependr** | an outline of which statements rest on which |
 | **transformr** | how surprising each word is to a small model that runs in your browser |
 
+Every tab opens on a finished example, so you can see what a mode makes before
+you try it. Reset clears the example. The tab that anyone clicked or ran most
+recently comes first. A switch in the header sets light, dark, or whatever your
+device uses.
+
 A further measure, **testr**, is available only as an API: it hides a passage and
 tests how well the other documents predict it.
 
@@ -38,6 +43,8 @@ tests how well the other documents predict it.
 - **public/** — the web app. Most modes call OpenRouter straight from the browser with your own key.
 - **functions/** — the same engines as an HTTP API. Every call brings its own OpenRouter key.
   See `vennr-api.md`, `treemappr-api.md` and `factcheckr-api.md`.
+- **scripts/build-examples.js** — writes the examples in `public/examples/`, except transformr's,
+  which is a real run of the model.
 - **cleanr-extract/** — a small Cloud Run service that reads the layout of a PDF.
 - **lighter/** — a Chrome extension that shows hilinks on any web page.
 - **test_*.js** — tests that need no network and no key: `npm test`.

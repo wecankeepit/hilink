@@ -1,6 +1,10 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // The order of the tabs. Written only by the tabUse function.
+    match /site/tabs {
+      allow get: if true;
+    }
     match /generations/{docId} {
       allow read: if request.auth != null
                   && resource.data.userId == request.auth.uid;

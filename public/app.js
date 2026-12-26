@@ -603,7 +603,6 @@ Respond with exactly ONE JSON object. No other text:
     compliance: { detected: 0, reprompts: 0, enforced: 0 }, // re-quote stats per run
     promptTemplatePair: "", // "" = use DEFAULT_VENNER_PROMPT_PAIR (docCount==2)
     promptTemplateMulti: "",// "" = use DEFAULT_VENNER_PROMPT_MULTI (docCount>=3)
-    isDefaultExample: false,
   };
 
   const contrastrState = {
@@ -615,7 +614,6 @@ Respond with exactly ONE JSON object. No other text:
     nextId: 0,
     complete: false,
     promptTemplate: "",    // "" = use DEFAULT_CONTRASTR_PROMPT
-    isDefaultExample: false,
   };
 
   // Atomizr mode (Layer 1 of the two-layer pipeline): one document in,
@@ -635,7 +633,6 @@ Respond with exactly ONE JSON object. No other text:
     sidebarChecked: new Set(), // global uids currently visible (across all boxes)
     sidebarExpanded: new Set(),
     complete: false,
-    isDefaultExample: false,
   };
 
   // Cleanr mode: raw text (pasted / extracted) in, a clean faithful body plus a
@@ -736,7 +733,6 @@ Respond with exactly ONE JSON object. No other text:
     complete: false,
     callCount: 0,
     _choiceResolve: null,   // pending forced-choice Promise resolver
-    isDefaultExample: false,
   };
 
   const QUESTIONR_MAX_LEVEL = 5;  // level 5 = up to 32 questions per tier
@@ -763,7 +759,6 @@ Respond with exactly ONE JSON object. No other text:
     agreementPromptMulti: "",// editable agreement prompt, 3+ docs ("" = built-in default)
     showRemainder: true,     // render the "unhighlighted" remainder tile
     overlapScope: "all",     // "all" present levels (default) | "level" (displayed only)
-    isDefaultExample: false,
   };
 
   let db = null;
@@ -1411,6 +1406,7 @@ If no genuine connection remains:
     const selectVal = $("max-hilinks-select").value;
     const autoMode = selectVal === "auto";
     const maxHilinks = autoMode ? HARD_CAP : parseInt(selectVal, 10);
+    dismissExampleBanner();
 
     const aIsFirst = doc1.length <= doc2.length;
     state.aIsFirst = aIsFirst;
@@ -2094,7 +2090,7 @@ If no genuine connection remains:
     }
   }
 
-  function addHilinkRow(hilink) {
+  function addHilinkRow(hilink, scrollTo = true) {
     const tbody = $("hilinks-tbody");
     const tr = document.createElement("tr");
     tr.className = "highlight-row";
@@ -2117,7 +2113,7 @@ If no genuine connection remains:
     });
     tbody.appendChild(tr);
 
-    tr.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (scrollTo) tr.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   function showFooter(count, stopReason, stopDetail) {
@@ -2214,14 +2210,10 @@ If no genuine connection remains:
     $("mode-dependr").classList.toggle("active", mode === "dependr");
     $("mode-transformr").classList.toggle("active", mode === "transformr");
 
-    // Example banner tracks the default example — hide/show on mode switch
-    if (mode === "contrastr" && contrastrState.isDefaultExample) {
-      showExampleBanner("contrastr");
-    } else if (mode === "vennr" && vennrState.isDefaultExample) {
-      showExampleBanner("vennr");
-    } else {
-      hideExampleBanner();
-    }
+    // The hilink tab does not keep its results, so its example starts over.
+    if (mode === "hilink") exampleShown.delete("hilink");
+    if (exampleShown.has(mode)) showExampleBanner(mode);
+    else hideExampleBanner();
 
     cleanupVennrSidebar();
 
@@ -2428,6 +2420,7 @@ If no genuine connection remains:
     $("generation-status").style.display = "none";
     $("clear-btn").style.display = "none";
     $("show-all-btn").style.display = "none";
+    if (exampleDismissed.has(mode) && EXAMPLES[mode].empty()) offerExample(mode);
 
     // treemappr replaces the top controls-bar with a fixed footer so a single
     // treemap can fill the window. Toggle the two surfaces by mode.
@@ -3572,7 +3565,7 @@ If no genuine connection remains:
 
     // Scroll to the first visible highlight mark across all panels
     const checkedIds = activeSidebarState().sidebarChecked;
-    if (checkedIds.size > 0) {
+    if (checkedIds.size > 0 && !exampleJustOpened) {
       for (const panel of panels) {
         const rendered = panel.querySelector(".doc-rendered");
         if (!rendered) continue;
@@ -4402,9 +4395,6 @@ If no genuine connection remains:
     };
     reader.readAsText(file);
   }
-
-  // vennr intentionally has NO default example — the tab opens to a clean
-  // slate. (contrastr still auto-loads its example at init; see main().)
 
   // ═════════════════════════════════════════════════════════════════════
   // QUESTIONR MODE
@@ -5961,26 +5951,167 @@ Respond with exactly ONE JSON object. No other text:
     $("generate-btn-text").textContent = "Contrastr";
   }
 
-  // ── Example banner ──────────────────────────────────────────────────
+  // ── Worked examples ─────────────────────────────────────────────────
+  //
+  // Clicking an empty tab fills it with a finished example, so a visitor sees
+  // what the tool makes before trying it. Your own work always wins: a tab that
+  // holds results, or that you Reset or ran, does not get the example back
+  // unless you ask for it. The files are written by scripts/build-examples.js.
 
-  const EXAMPLE_BANNER_HTML = {
-    contrastr: `This example compares two poems by William Blake, The Lamb (1789) and The Tyger (1794). To draw a new set of contrasts from scratch, hit Reset.`,
-    vennr: `To learn more about the source of this vennr example, visit <a href="https://ionoff.com" target="_blank" rel="noopener">ionoff.com</a>. To draw a new set of selections from scratch, hit Reset.`,
+  const EXAMPLES = {
+    contrastr: {
+      file: "default-example.contrastr?v=43",
+      banner: "This example compares two poems by William Blake, The Lamb (1789) and The Tyger (1794). To draw a new set of contrasts from scratch, hit Reset.",
+      load: (d) => loadContrastrData(d, "Worked example."),
+      empty: () => !contrastrState.results.length,
+      reset: () => resetContrastrView(),
+    },
+    vennr: {
+      file: "examples/vennr.json?v=1",
+      banner: "This example finds what three poems by William Blake share, The Lamb, The Tyger and The Fly, and what each says alone. To compare your own documents, hit Reset.",
+      load: (d) => loadVennrData(d, "Worked example."),
+      empty: () => !vennrState.results.length,
+      reset: () => resetVennrView(),
+    },
+    questionr: {
+      file: "examples/questionr.json?v=1",
+      banner: "This example splits three poems by William Blake into the questions that all of them answer, from one broad question to four narrow ones. To question your own documents, hit Reset.",
+      load: (d) => loadQuestionrData(d, "Worked example."),
+      empty: () => !questionrState.tierRoots.length,
+      reset: () => resetQuestionrView(),
+    },
+    treemappr: {
+      file: "examples/questionr.json?v=1",
+      banner: "This example maps the questionr example. Each tile is a question that three Blake poems answer, sized by how much of the text it covers, green where they agree and red where they differ. To map your own file, hit Reset.",
+      load: (d) => { treemapprLoadData(d, null, "example"); updateStatus("Worked example.", null, null); },
+      empty: () => !treemapprState.source,
+      reset: () => resetTreemapprView(),
+    },
+    atomizr: {
+      file: "examples/atomizr.json?v=1",
+      banner: "This example breaks Lincoln’s Gettysburg Address (1863) into single statements, then sums them up in two shorter levels. To atomize your own document, hit Reset.",
+      load: (d) => loadAtomizrData(d, "Worked example."),
+      empty: () => !atomizrState.atoms.length,
+      reset: () => resetAtomizrView(),
+    },
+    deheadr: {
+      file: "examples/deheadr.json?v=1",
+      banner: "This example takes a passage of Darwin’s On the Origin of Species (1859), laid out like a printed book, and strips the headings and page headers from the prose. To strip your own document, hit Reset.",
+      load: (d) => loadDeheadrData(d, "Worked example."),
+      empty: () => !deheadrState.complete,
+      reset: () => resetDeheadrView(),
+    },
+    factcheckr: {
+      file: "examples/factcheckr.json?v=1",
+      banner: "This example checks a short biography of William Blake, written for this page with two mistakes planted in it. Click a red passage to see why it is wrong. To check your own document, hit Reset.",
+      load: (d) => loadFactcheckrData(d),
+      empty: () => !factcheckrState.complete,
+      reset: () => resetFactcheckrView(),
+    },
+    dependr: {
+      file: "examples/dependr.json?v=1",
+      banner: "This example outlines the argument of the Declaration of Independence (1776). Each claim hangs under the claim it depends on most. To outline your own document, hit Reset.",
+      load: (d) => loadDependrData(d),
+      empty: () => !dependrState.complete && !dependrState.substrateReady,
+      reset: () => resetDependrView(),
+    },
+    transformr: {
+      file: "examples/transformr.json?v=1",
+      banner: "In this example a small language model reads Blake’s The Tyger. It knows the poem, so most words fade. Three words were swapped, and those stand out. Hover over a word to see what the model expected. To score your own text, hit Reset.",
+      load: (d) => loadTransformrData(d),
+      empty: () => !transformrState.complete,
+      reset: () => resetTransformrView(),
+    },
+    cleanr: {
+      file: "examples/cleanr.json?v=1",
+      banner: "This example cleans two printed pages about William Blake, written for this page. Page headers and line breaks go, and each reference is matched to the sentence that cites it. Tick a reference to follow it. To clean your own PDF or text, hit Reset.",
+      load: (d) => loadCleanrData(d),
+      empty: () => !cleanrState.complete,
+      reset: () => resetCleanrView(),
+    },
+    hilink: {
+      file: "examples/hilink.json?v=1",
+      banner: "This example links passages of two poems by William Blake, The Lamb and The Tyger. Click a row to switch its highlight off or on, and double-click a highlight to read the link. To link your own documents, hit Reset.",
+      load: (d) => loadHilinkData(d),
+      empty: () => !state.generating && $("hilinks-section").style.display === "none",
+      reset: () => resetToEditView(),
+    },
   };
 
-  function showExampleBanner(mode) {
-    const html = EXAMPLE_BANNER_HTML[mode || state.mode];
-    if (!html) return;
+  const exampleShown = new Set();      // tabs that hold their example now
+  const exampleDismissed = new Set();  // tabs where the visitor chose their own work
+
+  // A new example stays at the top of the page, where it says what it is, until the visitor does something.
+  let exampleJustOpened = false;
+  for (const type of ["pointerdown", "keydown", "wheel"]) {
+    document.addEventListener(type, () => { exampleJustOpened = false; }, { capture: true, passive: true });
+  }
+
+  function inputsHaveText() {
+    if (!$("doc-panels").offsetParent) return false;   // hidden panels hold another tab's text
+    return [...document.querySelectorAll("#doc-panels textarea.doc-input")].some((t) => t.value.trim());
+  }
+
+  async function showExample(mode) {
+    const ex = EXAMPLES[mode];
+    const wanted = () => state.mode === mode && !state.generating && !exampleDismissed.has(mode) &&
+      ex.empty() && !inputsHaveText();
+    if (!ex || !wanted()) return;
+    try {
+      ex.data = ex.data || fetch(ex.file).then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      });
+      const data = structuredClone(await ex.data);
+      if (!wanted()) return;          // moved on, or started typing, meanwhile
+      delete data.settings;           // an example must not change the visitor's own settings
+      exampleShown.add(mode);
+      exampleJustOpened = true;
+      ex.load(data);
+      showExampleBanner(mode);
+      window.scrollTo(0, 0);
+    } catch (e) {
+      ex.data = null;
+      exampleShown.delete(mode);
+      console.warn(`Could not load the ${mode} example:`, e);
+    }
+  }
+
+  // Go to a tab to put text in it: an example that sits there makes room.
+  function openForInput(mode) {
+    switchMode(mode);
+    if (!exampleShown.has(mode)) return;
+    dismissExampleBanner();
+    EXAMPLES[mode].reset();
+  }
+
+  function exampleBannerEl() {
     let banner = document.getElementById("example-banner");
     if (!banner) {
       banner = document.createElement("div");
       banner.id = "example-banner";
       banner.className = "example-banner";
-      const controls = document.querySelector(".controls-bar");
-      if (controls) controls.parentNode.insertBefore(banner, controls);
+      document.querySelector("main").prepend(banner);
     }
-    banner.innerHTML = html;
     banner.style.display = "";
+    return banner;
+  }
+
+  function showExampleBanner(mode) {
+    exampleBannerEl().textContent = EXAMPLES[mode].banner;
+  }
+
+  // After a Reset, a way back to the example.
+  function offerExample(mode) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "Show the worked example";
+    btn.addEventListener("click", () => {
+      exampleDismissed.delete(mode);
+      document.querySelectorAll("#doc-panels textarea.doc-input").forEach((t) => { t.value = ""; });
+      showExample(mode);
+    });
+    exampleBannerEl().replaceChildren(btn);
   }
 
   function hideExampleBanner() {
@@ -5988,11 +6119,46 @@ Respond with exactly ONE JSON object. No other text:
     if (banner) banner.style.display = "none";
   }
 
+  // The current tab now belongs to the visitor.
   function dismissExampleBanner() {
-    contrastrState.isDefaultExample = false;
-    vennrState.isDefaultExample = false;
-    const banner = document.getElementById("example-banner");
-    if (banner) banner.remove();
+    exampleShown.delete(state.mode);
+    exampleDismissed.add(state.mode);
+    hideExampleBanner();
+  }
+
+  // ── Tab order ───────────────────────────────────────────────────────
+
+  async function applyTabOrder() {
+    const strip = $("mode-switcher");
+    let order = null;
+    try {
+      const res = await fetch(
+        `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/site/tabs`,
+        { signal: AbortSignal.timeout(1500) });
+      if (res.ok) order = TabOrder.orderFromReply(await res.json());
+      if (order) localStorage.setItem("hilink-tab-order", JSON.stringify(order));
+    } catch (e) { /* use the order from the last visit */ }
+    if (!order) {
+      try { order = JSON.parse(localStorage.getItem("hilink-tab-order")); } catch (e) { /* none saved */ }
+    }
+    order = TabOrder.cleanOrder(order);
+    for (const tab of order) strip.appendChild($(`mode-${tab}`));
+    state.mode = order[0];
+  }
+
+  function recordTabUse(tab) {
+    fetch("/api/tabs/use", {
+      method: "POST", keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tab }),
+    }).catch(() => { /* the order can wait */ });
+  }
+
+  function onTabClick(tab) {
+    recordTabUse(tab);
+    if (tab === state.mode && inputsHaveText()) return;  // a second click must not clear typed text
+    switchMode(tab);
+    showExample(tab);
   }
 
   // ── Contrastr .contrastr file save/load ───────────────────────────────
@@ -7215,9 +7381,9 @@ Respond with exactly ONE JSON object. No other text:
       btn.addEventListener("click", () => {
         const body = deheadrCleanText();
         const target = btn.dataset.handoff;
-        if (target === "atomizr") { switchMode("atomizr"); const el = $("atomizr-doc-input"); if (el) el.value = body; }
-        else if (target === "vennr") { switchMode("vennr"); const el = $("vennr-input-0"); if (el) el.value = body; }
-        else if (target === "contrastr") { switchMode("contrastr"); const el = $("doc1-input"); if (el) el.value = body; }
+        if (target === "atomizr") { openForInput("atomizr"); const el = $("atomizr-doc-input"); if (el) el.value = body; }
+        else if (target === "vennr") { openForInput("vennr"); const el = $("vennr-input-0"); if (el) el.value = body; }
+        else if (target === "contrastr") { openForInput("contrastr"); const el = $("doc1-input"); if (el) el.value = body; }
       });
     });
   }
@@ -11138,9 +11304,9 @@ Respond with exactly ONE JSON object. No other text:
   // Hand the main reading flow to another mode's input and switch to it.
   function cleanrHandoff(target) {
     const body = cleanrMainText();
-    if (target === "atomizr") { switchMode("atomizr"); const el = $("atomizr-doc-input"); if (el) el.value = body; }
-    else if (target === "vennr") { switchMode("vennr"); const el = $("vennr-input-0"); if (el) el.value = body; }
-    else if (target === "contrastr") { switchMode("contrastr"); const el = $("doc1-input"); if (el) el.value = body; }
+    if (target === "atomizr") { openForInput("atomizr"); const el = $("atomizr-doc-input"); if (el) el.value = body; }
+    else if (target === "vennr") { openForInput("vennr"); const el = $("vennr-input-0"); if (el) el.value = body; }
+    else if (target === "contrastr") { openForInput("contrastr"); const el = $("doc1-input"); if (el) el.value = body; }
   }
 
   function rebuildCleanrView() {
@@ -11218,6 +11384,30 @@ Respond with exactly ONE JSON object. No other text:
     const btn = $("generate-btn");
     $("generate-btn-text").textContent = "Generate Hilinks";
     btn.classList.remove("reset-mode", "stop-mode");
+  }
+
+  // Show finished hilinks: { documents: [shorter, longer], hilinks: [...] }.
+  function loadHilinkData(data) {
+    const [doc1, doc2] = data.documents.map((d) => d.text);
+    $("doc1-input").value = doc1;
+    $("doc2-input").value = doc2;
+    $("label-1").textContent = "Document A (shorter)";
+    $("label-2").textContent = "Document B (longer)";
+    state.aIsFirst = true;
+    state.hilinks = [];
+    state.highlightsVisible = true;
+    state.toggledOff.clear();
+    switchToRenderedView(doc1, doc2);
+    $("hilinks-section").style.display = "block";
+    $("hilinks-tbody").innerHTML = "";
+    $("lucky-btn").style.display = "none";
+    data.hilinks.forEach((h, i) => {
+      state.hilinks.push(h);
+      addHilinkRow(h, false);
+      highlightHilink(h, i, true);
+    });
+    $("hilinks-footer").textContent = `${data.hilinks.length} hilinks.`;
+    finishGenerationUI();
   }
 
   function clearHighlights() {
@@ -12380,6 +12570,7 @@ Respond with exactly ONE JSON object and no other text:
         alert("Unsupported source format: " + source.format);
         return;
       }
+      dismissExampleBanner();
       treemapprLoadData(source, overlaps, file.name);
     };
     reader.readAsText(file);
@@ -12403,7 +12594,6 @@ Respond with exactly ONE JSON object and no other text:
     treemapprState.levels = [];
     treemapprState.overlaps = {};
     treemapprState.sidebarChecked = new Set();
-    treemapprState.isDefaultExample = false;
     cleanupVennrSidebar();
     $("treemappr-save-btn").style.display = "none";
     $("treemappr-overlap-btn").style.display = "none";
@@ -12676,6 +12866,18 @@ Respond with exactly ONE JSON object and no other text:
     URL.revokeObjectURL(a.href);
   }
 
+  function loadTransformrData(obj) {
+    const model = obj.models[0];
+    transformrState.doc = obj.text;
+    transformrState.profile = { text: obj.text, words: obj.words || [], model, plan: null };
+    transformrState.view = TransformrCore.resolveView(obj.view).view;
+    transformrState.device = { device: model.engine };
+    transformrState.complete = true;
+    transformrState.source = "file";
+    syncTransformrControls();
+    rebuildTransformrView();
+  }
+
   function loadTransformrFile(e) {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
@@ -12687,15 +12889,8 @@ Respond with exactly ONE JSON object and no other text:
       const v = TransformrCore.validateTransformrFile(obj);
       if (!v.ok) { alert(`Not a usable .transformr file:\n${v.errors.join("\n")}`); return; }
       if (v.warnings.length) console.warn("[transformr]", v.warnings.join("; "));
-      const model = obj.models[0];
-      transformrState.doc = obj.text;
-      transformrState.profile = { text: obj.text, words: obj.words || [], model, plan: null };
-      transformrState.view = TransformrCore.resolveView(obj.view).view;
-      transformrState.device = { device: model.engine };
-      transformrState.complete = true;
-      transformrState.source = "file";
-      syncTransformrControls();
-      rebuildTransformrView();
+      dismissExampleBanner();
+      loadTransformrData(obj);
     };
     reader.readAsText(f);
     e.target.value = "";
@@ -12707,6 +12902,8 @@ Respond with exactly ONE JSON object and no other text:
       if (state.generating) {
         stopGeneration();
       } else if (btn.classList.contains("reset-mode")) {
+        const wasExample = exampleShown.has(state.mode);
+        dismissExampleBanner();
         if (state.mode === "vennr") resetVennrView();
         else if (state.mode === "questionr") resetQuestionrView();
         else if (state.mode === "contrastr") resetContrastrView();
@@ -12717,8 +12914,13 @@ Respond with exactly ONE JSON object and no other text:
         else if (state.mode === "transformr") resetTransformrView();
         else if (state.mode === "cleanr") resetCleanrView();
         else if (state.mode === "treemappr") resetTreemapprView();
-        else resetToEditView();
+        else {
+          resetToEditView();   // keeps the documents for editing, unless they are the example's
+          if (wasExample) $("doc1-input").value = $("doc2-input").value = "";
+        }
+        offerExample(state.mode);
       } else {
+        if (state.mode !== "treemappr") recordTabUse(state.mode);
         if (state.mode === "vennr") startVennrGeneration();
         else if (state.mode === "questionr") startQuestionrGeneration();
         else if (state.mode === "contrastr") startContrastrGeneration();
@@ -12735,51 +12937,62 @@ Respond with exactly ONE JSON object and no other text:
 
     on("header-stop-btn", "click", () => stopGeneration());
 
-    on("mode-hilink", "click", () => switchMode("hilink"));
+    const showTheme = () => document.querySelectorAll("[data-theme-choice]").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.themeChoice === hilinkTheme.get())));
+    on("theme-switch", "click", (e) => {
+      const b = e.target.closest("[data-theme-choice]");
+      if (!b) return;
+      hilinkTheme.set(b.dataset.themeChoice);
+      showTheme();
+    });
+    showTheme();
+
+    on("mode-hilink", "click", () => onTabClick("hilink"));
     on("mode-transformr", "click", (e) => {
       if (e.target.tagName === "SELECT") return;
-      switchMode("transformr");
+      onTabClick("transformr");
     });
     on("mode-vennr", "click", (e) => {
       if (e.target.tagName === "SELECT") return;
-      switchMode("vennr");
-      // vennr intentionally starts with a clean slate (no default example).
-      // contrastr still auto-loads its example at init; see main().
+      onTabClick("vennr");
     });
     $("vennr-n-select").addEventListener("change", (e) => {
       e.stopPropagation();
+      if (exampleShown.has("vennr")) openForInput("vennr");
       renderVennrPanels(parseInt(e.target.value, 10));
     });
     $("vennr-n-select").addEventListener("click", (e) => e.stopPropagation());
 
     on("mode-questionr", "click", (e) => {
       if (e.target.tagName === "SELECT") return;
-      switchMode("questionr");
+      onTabClick("questionr");
     });
     $("questionr-n-select").addEventListener("change", (e) => {
       e.stopPropagation();
+      if (exampleShown.has("questionr")) openForInput("questionr");
       renderQuestionrPanels(parseInt(e.target.value, 10));
     });
     $("questionr-n-select").addEventListener("click", (e) => e.stopPropagation());
 
-    on("mode-contrastr", "click", () => switchMode("contrastr"));
-    on("mode-atomizr", "click", () => switchMode("atomizr"));
-    on("mode-deheadr", "click", () => switchMode("deheadr"));
+    on("mode-contrastr", "click", () => onTabClick("contrastr"));
+    on("mode-atomizr", "click", () => onTabClick("atomizr"));
+    on("mode-deheadr", "click", () => onTabClick("deheadr"));
     on("mode-factcheckr", "click", (e) => {
       if (e.target.tagName === "SELECT") return;
-      switchMode("factcheckr");
+      onTabClick("factcheckr");
     });
     $("factcheckr-n-select").addEventListener("change", (e) => {
       e.stopPropagation();
+      if (exampleShown.has("factcheckr")) openForInput("factcheckr");
       renderFactcheckrPanels(parseInt(e.target.value, 10));
     });
     $("factcheckr-n-select").addEventListener("click", (e) => e.stopPropagation());
     $("factcheckr-vennr-first-cb").addEventListener("change", (e) => {
       factcheckrState.vennrFirst = e.target.checked;
     });
-    on("mode-dependr", "click", () => switchMode("dependr"));
-    on("mode-cleanr", "click", () => switchMode("cleanr"));
-    on("mode-treemappr", "click", () => switchMode("treemappr"));
+    on("mode-dependr", "click", () => onTabClick("dependr"));
+    on("mode-cleanr", "click", () => onTabClick("cleanr"));
+    on("mode-treemappr", "click", () => onTabClick("treemappr"));
 
     $("dependr-level-select").addEventListener("change", (e) => {
       const lvl = Math.min(9, Math.max(1, parseInt(e.target.value, 10) || 1));
@@ -13011,7 +13224,10 @@ Respond with exactly ONE JSON object and no other text:
       if (treemapprState.source) renderTreemapprMaps();
     });
     on("tm-save-btn", "click", saveTreemapprFile);
-    on("tm-reset-btn", "click", () => resetTreemapprView());
+    on("tm-reset-btn", "click", () => {
+      dismissExampleBanner();
+      resetTreemapprView();   // offers the example again
+    });
     window.addEventListener("resize", () => {
       if (state.mode === "treemappr" && treemapprState.source) renderTreemapprMaps();
     });
@@ -13428,9 +13644,11 @@ Respond with exactly ONE JSON object and no other text:
   async function init() {
     loadState();
     seedDefaultPresets();
-    await initFirebase();
+    initFirebase();   // not awaited: only saved generations need it
+    await applyTabOrder();
     bindEvents();
     switchMode(state.mode);
+    $("mode-switcher").classList.remove("ordering");
     updateAuthUI();
     updateModelDisplay();
 
@@ -13440,20 +13658,8 @@ Respond with exactly ONE JSON object and no other text:
       updateAuthUI();
     }
 
-    // Load default contrastr example on fresh visit (contrastr mode, no results)
-    if (state.mode === "contrastr" && contrastrState.results.length === 0) {
-      try {
-        const resp = await fetch("default-example.contrastr?v=43");
-        if (resp.ok) {
-          const data = await resp.json();
-          loadContrastrData(data, `Example: ${data.results.length} contrastrs from ${data.metadata?.model || "unknown"}.`);
-          contrastrState.isDefaultExample = true;
-          showExampleBanner();
-        }
-      } catch (e) {
-        console.warn("Could not load default example:", e);
-      }
-    }
+    // Show the opening tab's example on a fresh visit.
+    showExample(state.mode);
   }
 
   if (document.readyState === "loading") {

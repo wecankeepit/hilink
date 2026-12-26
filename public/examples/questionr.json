@@ -1,0 +1,340 @@
+{
+ "version": 5,
+ "format": "questionr",
+ "metadata": {
+  "createdAt": "2026-12-26T00:00:00.000Z",
+  "model": "a worked example",
+  "complete": true,
+  "docCount": 3,
+  "level": 2,
+  "tierCount": 1,
+  "nodeCount": 7,
+  "callCount": 0,
+  "stopReason": "complete",
+  "scored": true
+ },
+ "documents": [
+  {
+   "label": "A",
+   "text": "# The Lamb\n## William Blake (Songs of Innocence, 1789)\n\nLittle Lamb who made thee\nDost thou know who made thee\nGave thee life & bid thee feed.\nBy the stream & o'er the mead;\nGave thee clothing of delight,\nSoftest clothing wooly bright;\nGave thee such a tender voice,\nMaking all the vales rejoice!\nLittle Lamb who made thee\nDost thou know who made thee\n\nLittle Lamb I'll tell thee,\nLittle Lamb I'll tell thee!\nHe is called by thy name,\nFor he calls himself a Lamb:\nHe is meek & he is mild,\nHe became a little child:\nI a child & thou a lamb,\nWe are called by his name.\nLittle Lamb God bless thee.\nLittle Lamb God bless thee."
+  },
+  {
+   "label": "B",
+   "text": "# The Tyger\n## William Blake (Songs of Experience, 1794)\n\nTyger Tyger, burning bright,\nIn the forests of the night;\nWhat immortal hand or eye,\nCould frame thy fearful symmetry?\n\nIn what distant deeps or skies,\nBurnt the fire of thine eyes?\nOn what wings dare he aspire?\nWhat the hand, dare seize the fire?\n\nAnd what shoulder, & what art,\nCould twist the sinews of thy heart?\nAnd when thy heart began to beat,\nWhat dread hand? & what dread feet?\n\nWhat the hammer? what the chain,\nIn what furnace was thy brain?\nWhat the anvil? what dread grasp,\nDare its deadly terrors clasp!\n\nWhen the stars threw down their spears\nAnd water'd heaven with their tears:\nDid he smile his work to see?\nDid he who made the Lamb make thee?\n\nTyger Tyger burning bright,\nIn the forests of the night:\nWhat immortal hand or eye,\nDare frame thy fearful symmetry?"
+  },
+  {
+   "label": "C",
+   "text": "# The Fly\n## William Blake (Songs of Experience, 1794)\n\nLittle Fly,\nThy summer's play\nMy thoughtless hand\nHas brushed away.\n\nAm not I\nA fly like thee?\nOr art not thou\nA man like me?\n\nFor I dance,\nAnd drink, and sing,\nTill some blind hand\nShall brush my wing.\n\nIf thought is life\nAnd strength and breath,\nAnd the want\nOf thought is death;\n\nThen am I\nA happy fly.\nIf I live,\nOr if I die."
+  }
+ ],
+ "tierRoots": [
+  0
+ ],
+ "nodes": {
+  "0": {
+   "id": 0,
+   "parentId": null,
+   "tier": 0,
+   "level": 0,
+   "question": "What do we learn by asking an animal who holds its life?",
+   "documents": [
+    "A",
+    "B",
+    "C"
+   ],
+   "selections": {
+    "A": [
+     "Little Lamb who made thee\nDost thou know who made thee",
+     "Little Lamb who made thee\nDost thou know who made thee\nLittle Lamb I'll tell thee,\nLittle Lamb I'll tell thee!\nHe is called by thy name,\nFor he calls himself a Lamb:",
+     "Gave thee life & bid thee feed.\nBy the stream & o'er the mead;\nGave thee clothing of delight,\nSoftest clothing wooly bright;\nGave thee such a tender voice,\nMaking all the vales rejoice!",
+     "He is meek & he is mild,\nHe became a little child:\nI a child & thou a lamb,\nWe are called by his name.",
+     "Little Lamb God bless thee.\nLittle Lamb God bless thee."
+    ],
+    "B": [
+     "Tyger Tyger, burning bright,\nIn the forests of the night;\nWhat immortal hand or eye,\nCould frame thy fearful symmetry?\nIn what distant deeps or skies,\nBurnt the fire of thine eyes?\nOn what wings dare he aspire?\nWhat the hand, dare seize the fire?",
+     "And what shoulder, & what art,\nCould twist the sinews of thy heart?\nAnd when thy heart began to beat,\nWhat dread hand? & what dread feet?\nWhat the hammer? what the chain,\nIn what furnace was thy brain?\nWhat the anvil? what dread grasp,\nDare its deadly terrors clasp!",
+     "When the stars threw down their spears\nAnd water'd heaven with their tears:\nDid he smile his work to see?\nDid he who made the Lamb make thee?",
+     "Tyger Tyger burning bright,\nIn the forests of the night:\nWhat immortal hand or eye,\nDare frame thy fearful symmetry?"
+    ],
+    "C": [
+     "Little Fly,\nThy summer's play\nMy thoughtless hand\nHas brushed away.",
+     "Till some blind hand\nShall brush my wing.",
+     "Am not I\nA fly like thee?\nOr art not thou\nA man like me?\nFor I dance,\nAnd drink, and sing,",
+     "If thought is life\nAnd strength and breath,\nAnd the want\nOf thought is death;\nThen am I\nA happy fly.\nIf I live,\nOr if I die."
+    ]
+   },
+   "coverage": 90.3,
+   "children": [
+    1,
+    2
+   ],
+   "locked": false
+  },
+  "1": {
+   "id": 1,
+   "parentId": 0,
+   "tier": 0,
+   "level": 1,
+   "question": "Who has power over the creature, and what do they do with it?",
+   "documents": [
+    "A",
+    "B",
+    "C"
+   ],
+   "selections": {
+    "A": [
+     "Little Lamb who made thee\nDost thou know who made thee",
+     "Little Lamb who made thee\nDost thou know who made thee\nLittle Lamb I'll tell thee,\nLittle Lamb I'll tell thee!\nHe is called by thy name,\nFor he calls himself a Lamb:",
+     "Gave thee life & bid thee feed.\nBy the stream & o'er the mead;\nGave thee clothing of delight,\nSoftest clothing wooly bright;\nGave thee such a tender voice,\nMaking all the vales rejoice!"
+    ],
+    "B": [
+     "Tyger Tyger, burning bright,\nIn the forests of the night;\nWhat immortal hand or eye,\nCould frame thy fearful symmetry?\nIn what distant deeps or skies,\nBurnt the fire of thine eyes?\nOn what wings dare he aspire?\nWhat the hand, dare seize the fire?",
+     "And what shoulder, & what art,\nCould twist the sinews of thy heart?\nAnd when thy heart began to beat,\nWhat dread hand? & what dread feet?\nWhat the hammer? what the chain,\nIn what furnace was thy brain?\nWhat the anvil? what dread grasp,\nDare its deadly terrors clasp!"
+    ],
+    "C": [
+     "Little Fly,\nThy summer's play\nMy thoughtless hand\nHas brushed away.",
+     "Till some blind hand\nShall brush my wing."
+    ]
+   },
+   "coverage": 56,
+   "children": [
+    3,
+    4
+   ],
+   "locked": false,
+   "agreement": {
+    "mostSimilar": {
+     "pair": [
+      "A",
+      "B"
+     ],
+     "score": 0.3
+    },
+    "leastSimilar": {
+     "pair": [
+      "A",
+      "C"
+     ],
+     "score": -0.7
+    }
+   }
+  },
+  "2": {
+   "id": 2,
+   "parentId": 0,
+   "tier": 0,
+   "level": 1,
+   "question": "What does the creature mean to the one who speaks?",
+   "documents": [
+    "A",
+    "B",
+    "C"
+   ],
+   "selections": {
+    "A": [
+     "He is meek & he is mild,\nHe became a little child:\nI a child & thou a lamb,\nWe are called by his name.",
+     "Little Lamb God bless thee.\nLittle Lamb God bless thee."
+    ],
+    "B": [
+     "When the stars threw down their spears\nAnd water'd heaven with their tears:\nDid he smile his work to see?\nDid he who made the Lamb make thee?",
+     "Tyger Tyger burning bright,\nIn the forests of the night:\nWhat immortal hand or eye,\nDare frame thy fearful symmetry?"
+    ],
+    "C": [
+     "Am not I\nA fly like thee?\nOr art not thou\nA man like me?\nFor I dance,\nAnd drink, and sing,",
+     "If thought is life\nAnd strength and breath,\nAnd the want\nOf thought is death;\nThen am I\nA happy fly.\nIf I live,\nOr if I die."
+    ]
+   },
+   "coverage": 34.3,
+   "children": [
+    5,
+    6
+   ],
+   "locked": false,
+   "agreement": {
+    "mostSimilar": {
+     "pair": [
+      "A",
+      "C"
+     ],
+     "score": 0.7
+    },
+    "leastSimilar": {
+     "pair": [
+      "A",
+      "B"
+     ],
+     "score": -0.6
+    }
+   }
+  },
+  "3": {
+   "id": 3,
+   "parentId": 1,
+   "tier": 0,
+   "level": 2,
+   "question": "Whose hand is at work on the creature?",
+   "documents": [
+    "A",
+    "B",
+    "C"
+   ],
+   "selections": {
+    "A": [
+     "Little Lamb who made thee\nDost thou know who made thee",
+     "Little Lamb who made thee\nDost thou know who made thee\nLittle Lamb I'll tell thee,\nLittle Lamb I'll tell thee!\nHe is called by thy name,\nFor he calls himself a Lamb:"
+    ],
+    "B": [
+     "Tyger Tyger, burning bright,\nIn the forests of the night;\nWhat immortal hand or eye,\nCould frame thy fearful symmetry?\nIn what distant deeps or skies,\nBurnt the fire of thine eyes?\nOn what wings dare he aspire?\nWhat the hand, dare seize the fire?"
+    ],
+    "C": [
+     "Little Fly,\nThy summer's play\nMy thoughtless hand\nHas brushed away."
+    ]
+   },
+   "coverage": 29.1,
+   "children": [],
+   "locked": false,
+   "agreement": {
+    "mostSimilar": {
+     "pair": [
+      "A",
+      "B"
+     ],
+     "score": 0.2
+    },
+    "leastSimilar": {
+     "pair": [
+      "A",
+      "C"
+     ],
+     "score": -0.7
+    }
+   }
+  },
+  "4": {
+   "id": 4,
+   "parentId": 1,
+   "tier": 0,
+   "level": 2,
+   "question": "What does that hand do?",
+   "documents": [
+    "A",
+    "B",
+    "C"
+   ],
+   "selections": {
+    "A": [
+     "Gave thee life & bid thee feed.\nBy the stream & o'er the mead;\nGave thee clothing of delight,\nSoftest clothing wooly bright;\nGave thee such a tender voice,\nMaking all the vales rejoice!"
+    ],
+    "B": [
+     "And what shoulder, & what art,\nCould twist the sinews of thy heart?\nAnd when thy heart began to beat,\nWhat dread hand? & what dread feet?\nWhat the hammer? what the chain,\nIn what furnace was thy brain?\nWhat the anvil? what dread grasp,\nDare its deadly terrors clasp!"
+    ],
+    "C": [
+     "Till some blind hand\nShall brush my wing."
+    ]
+   },
+   "coverage": 26.9,
+   "children": [],
+   "locked": false,
+   "agreement": {
+    "mostSimilar": {
+     "pair": [
+      "A",
+      "B"
+     ],
+     "score": 0.4
+    },
+    "leastSimilar": {
+     "pair": [
+      "A",
+      "C"
+     ],
+     "score": -0.8
+    }
+   }
+  },
+  "5": {
+   "id": 5,
+   "parentId": 2,
+   "tier": 0,
+   "level": 2,
+   "question": "What does the creature share with its maker or with the speaker?",
+   "documents": [
+    "A",
+    "B",
+    "C"
+   ],
+   "selections": {
+    "A": [
+     "He is meek & he is mild,\nHe became a little child:\nI a child & thou a lamb,\nWe are called by his name."
+    ],
+    "B": [
+     "When the stars threw down their spears\nAnd water'd heaven with their tears:\nDid he smile his work to see?\nDid he who made the Lamb make thee?"
+    ],
+    "C": [
+     "Am not I\nA fly like thee?\nOr art not thou\nA man like me?\nFor I dance,\nAnd drink, and sing,"
+    ]
+   },
+   "coverage": 18.2,
+   "children": [],
+   "locked": false,
+   "agreement": {
+    "mostSimilar": {
+     "pair": [
+      "A",
+      "C"
+     ],
+     "score": 0.8
+    },
+    "leastSimilar": {
+     "pair": [
+      "A",
+      "B"
+     ],
+     "score": -0.5
+    }
+   }
+  },
+  "6": {
+   "id": 6,
+   "parentId": 2,
+   "tier": 0,
+   "level": 2,
+   "question": "How does the poem come to rest?",
+   "documents": [
+    "A",
+    "B",
+    "C"
+   ],
+   "selections": {
+    "A": [
+     "Little Lamb God bless thee.\nLittle Lamb God bless thee."
+    ],
+    "B": [
+     "Tyger Tyger burning bright,\nIn the forests of the night:\nWhat immortal hand or eye,\nDare frame thy fearful symmetry?"
+    ],
+    "C": [
+     "If thought is life\nAnd strength and breath,\nAnd the want\nOf thought is death;\nThen am I\nA happy fly.\nIf I live,\nOr if I die."
+    ]
+   },
+   "coverage": 16.1,
+   "children": [],
+   "locked": false,
+   "agreement": {
+    "mostSimilar": {
+     "pair": [
+      "A",
+      "C"
+     ],
+     "score": 0.5
+    },
+    "leastSimilar": {
+     "pair": [
+      "A",
+      "B"
+     ],
+     "score": -0.7
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,245 @@
+{
+ "format": "cleanr",
+ "schemaVersion": 2,
+ "metadata": {
+  "createdAt": "2026-12-26T00:00:00.000Z",
+  "model": "a worked example",
+  "complete": true
+ },
+ "source": {
+  "pages": 2
+ },
+ "txtText": "BLAKE'S TWO CONTRARY STATES                                  27\n\nWilliam Blake published Songs of Innocence in 1789, print-\ning and coloring the pages himself. In 1794 he issued it\ntogether with Songs of Experience, so that The Lamb and\nThe Tyger could be read as a pair.\n\n                               27\n\f\n28                                              WILLIAM BLAKE\n\nFew people bought the book while he lived. A biography by\nAlexander Gilchrist, published in 1863, brought him to a wid-\ner public. Swinburne's critical essay followed five years\nlater.\n\nNOTES\n1. W. Blake, Songs of Innocence (London, 1789).\n2. W. Blake, Songs of Innocence and of Experience (London, 1794).\n3. A. Gilchrist, Life of William Blake (London, 1863).\n4. A. C. Swinburne, William Blake: A Critical Essay (London, 1868).",
+ "txtAnchors": [
+  {
+   "pos": 159,
+   "text": "1",
+   "refs": [
+    0
+   ],
+   "_refs": [
+    0
+   ]
+  },
+  {
+   "pos": 271,
+   "text": "2",
+   "refs": [
+    1
+   ],
+   "_refs": [
+    1
+   ]
+  },
+  {
+   "pos": 502,
+   "text": "3",
+   "refs": [
+    2
+   ],
+   "_refs": [
+    2
+   ]
+  },
+  {
+   "pos": 556,
+   "text": "4",
+   "refs": [
+    3
+   ],
+   "_refs": [
+    3
+   ]
+  }
+ ],
+ "txtRuns": [
+  {
+   "id": 0,
+   "txtRange": [
+    65,
+    159
+   ]
+  },
+  {
+   "id": 1,
+   "txtRange": [
+    160,
+    271
+   ]
+  },
+  {
+   "id": 2,
+   "txtRange": [
+    372,
+    414
+   ]
+  },
+  {
+   "id": 3,
+   "txtRange": [
+    415,
+    502
+   ]
+  },
+  {
+   "id": 4,
+   "txtRange": [
+    503,
+    556
+   ]
+  }
+ ],
+ "rawText": "BLAKE'S TWO CONTRARY STATES  27\n\nWilliam Blake published Songs of Innocence in 1789, printing and coloring the pages himself. In 1794 he issued it together with Songs of Experience, so that The Lamb and The Tyger could be read as a pair.\n\n  27\n\n28  WILLIAM BLAKE\n\nFew people bought the book while he lived. A biography by Alexander Gilchrist, published in 1863, brought him to a wider public. Swinburne's critical essay followed five years later.\n\nNOTES\n1. W. Blake, Songs of Innocence (London, 1789).\n2. W. Blake, Songs of Innocence and of Experience (London, 1794).\n3. A. Gilchrist, Life of William Blake (London, 1863).\n4. A. C. Swinburne, William Blake: A Critical Essay (London, 1868).",
+ "anchors": [
+  {
+   "pos": 125,
+   "text": "1",
+   "refs": [
+    0
+   ],
+   "_refs": [
+    0
+   ]
+  },
+  {
+   "pos": 237,
+   "text": "2",
+   "refs": [
+    1
+   ],
+   "_refs": [
+    1
+   ]
+  },
+  {
+   "pos": 392,
+   "text": "3",
+   "refs": [
+    2
+   ],
+   "_refs": [
+    2
+   ]
+  },
+  {
+   "pos": 446,
+   "text": "4",
+   "refs": [
+    3
+   ],
+   "_refs": [
+    3
+   ]
+  }
+ ],
+ "main": [
+  {
+   "id": 0,
+   "page": 0,
+   "spineRange": [
+    33,
+    125
+   ],
+   "text": "William Blake published Songs of Innocence in 1789, printing and coloring the pages himself."
+  },
+  {
+   "id": 1,
+   "page": 0,
+   "spineRange": [
+    126,
+    237
+   ],
+   "text": "In 1794 he issued it together with Songs of Experience, so that The Lamb and The Tyger could be read as a pair."
+  },
+  {
+   "id": 2,
+   "page": 1,
+   "spineRange": [
+    264,
+    306
+   ],
+   "text": "Few people bought the book while he lived."
+  },
+  {
+   "id": 3,
+   "page": 1,
+   "spineRange": [
+    307,
+    392
+   ],
+   "text": "A biography by Alexander Gilchrist, published in 1863, brought him to a wider public."
+  },
+  {
+   "id": 4,
+   "page": 1,
+   "spineRange": [
+    393,
+    446
+   ],
+   "text": "Swinburne's critical essay followed five years later."
+  }
+ ],
+ "meta": [
+  {
+   "index": "1.",
+   "count": 1,
+   "reference": "W. Blake, Songs of Innocence (London, 1789).",
+   "citedBy": [
+    {
+     "quote": "William Blake published Songs of Innocence in 1789, printing and coloring the pages himself.",
+     "ctxRange": [
+      33,
+      125
+     ],
+     "isAnchor": true
+    }
+   ]
+  },
+  {
+   "index": "2.",
+   "count": 1,
+   "reference": "W. Blake, Songs of Innocence and of Experience (London, 1794).",
+   "citedBy": [
+    {
+     "quote": "In 1794 he issued it together with Songs of Experience, so that The Lamb and The Tyger could be read as a pair.",
+     "ctxRange": [
+      126,
+      237
+     ],
+     "isAnchor": true
+    }
+   ]
+  },
+  {
+   "index": "3.",
+   "count": 1,
+   "reference": "A. Gilchrist, Life of William Blake (London, 1863).",
+   "citedBy": [
+    {
+     "quote": "A biography by Alexander Gilchrist, published in 1863, brought him to a wider public.",
+     "ctxRange": [
+      307,
+      392
+     ],
+     "isAnchor": true
+    }
+   ]
+  },
+  {
+   "index": "4.",
+   "count": 1,
+   "reference": "A. C. Swinburne, William Blake: A Critical Essay (London, 1868).",
+   "citedBy": [
+    {
+     "quote": "Swinburne's critical essay followed five years later.",
+     "ctxRange": [
+      393,
+      446
+     ],
+     "isAnchor": true
+    }
+   ]
+  }
+ ],
+ "nonlang": []
+}
