@@ -39,7 +39,7 @@ correction before stacking/synthesis. Design doc: `factcheckr-plan.md`.
   detection, not answer-disagreement routing. Latency: multi-doc vennrFirst
   is heavy (vennr decomposition + per-overlap verification + web; field range
   ~3.5–30 min/item) — suited to offline passes, not interactive use.
-- **GUI (P6):** the factcheckr mode is live at hilink.app.
+- **GUI (P6):** the factcheckr mode is live at your-project-id.web.app.
 
 ## Access & timeout
 - **Direct function URL** `POST https://us-central1-your-project-id.cloudfunctions.net/factcheckrRun`

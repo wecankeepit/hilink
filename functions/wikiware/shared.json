@@ -1,0 +1,16 @@
+{
+ "note": "Copies of files shared by several sites. Change the shared file, never the copy.",
+ "files": {
+  "account-error.js": "e482a9db9ae88001",
+  "accounts.js": "55bee9ad103754b7",
+  "copilot.js": "785bf8037e2be4a6",
+  "free.js": "bc7a2df427cde14b",
+  "limits.js": "2ba2ee33c13229c7",
+  "openrouter.js": "375f5a7e25a82873",
+  "plans.js": "7f8c9c48710105dc",
+  "secret.js": "45e0575d3b3b173e",
+  "settings.js": "37559f51ad1a34f2",
+  "shared.test.js": "18779eeee113ab2c",
+  "../../public/wikiware/account.js": "675c3350bf1c6fcc"
+ }
+}

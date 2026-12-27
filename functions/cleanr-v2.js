@@ -17,6 +17,7 @@ const { parseModelJson } = require("./atomizr-engine");
 const { sectionRawText, DEFAULT_CLEAN_PROMPT } = require("./cleanr-engine");
 const { prepareSpine, coveringTokens, tokensToRegions, mapSpans, positionInSpan } = require("./cleanr-map");
 
+const { aiFetch } = require("./ai");
 const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
 const MAX_RETRIES = 3;
 const SECTION_MAX_TOKENS = 24000;
@@ -183,7 +184,7 @@ async function callOpenRouter(prompt, apiKey, model, options = {}) {
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
     const body = { model, messages: [{ role: "user", content: prompt }], temperature, max_tokens: maxTokens };
     if (reasoning) body.reasoning = reasoning;
-    const res = await fetch(OPENROUTER_API_URL, {
+    const res = await aiFetch(OPENROUTER_API_URL, {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${apiKey}`,

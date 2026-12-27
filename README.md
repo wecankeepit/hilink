@@ -40,9 +40,9 @@ tests how well the other documents predict it.
 
 ## What is in the repo
 
-- **public/** — the web app. Most modes call OpenRouter straight from the browser with your own key.
-- **functions/** — the same engines as an HTTP API. Every call brings its own OpenRouter key.
-  See `vennr-api.md`, `treemappr-api.md` and `factcheckr-api.md`.
+- **public/** — the web app. With an OpenRouter key, most modes call it straight from the browser. Without one, free models answer.
+- **functions/** — the same engines as an HTTP API. A call from elsewhere brings its own OpenRouter key.
+  `ai.js` decides who answers a visitor without a key: free models, or their own GitHub Copilot plan. See `vennr-api.md`, `treemappr-api.md` and `factcheckr-api.md`.
 - **scripts/build-examples.js** — writes the examples in `public/examples/`, except transformr's,
   which is a real run of the model.
 - **cleanr-extract/** — a small Cloud Run service that reads the layout of a PDF.
@@ -62,7 +62,11 @@ project (the API needs the Blaze plan).
 2. In `public/app.js`, fill in `YOUR_FIREBASE_API_KEY`, `YOUR_FIREBASE_APP_ID` and `YOUR_PROJECT_NUMBER`.
 3. For cleanr, run `CLEANR_PROJECT=<your project> ./deploy.sh` in `cleanr-extract/`. That service
    accepts calls from anyone who has its address, and you pay for it.
-4. `cd functions && npm install && cd ..`, then `npm run deploy`.
+4. Make the secret that seals visitors' sign-ins: `firebase functions:secrets:set VISITOR_SEAL`, any long random text.
+5. Free AI comes from the Bloomwinnow named under `gateway` in `functions/wikiware.settings.js`. Name
+   [one of your own](https://github.com/wecankeepit/bloomwinnow), or set `gateway: null`: visitors then need a key or an account.
+   For GitHub Copilot, make an OAuth app at GitHub, put its id there and in `COPILOT` in `public/app.js`, and set `COPILOT_CLIENT_SECRET`.
+6. `cd functions && npm install && cd ..`, then `npm run deploy`.
 
 To load the extension, open `chrome://extensions`, turn on Developer Mode, choose
 "Load unpacked" and select `lighter/`.

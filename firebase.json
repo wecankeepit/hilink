@@ -81,6 +81,10 @@
         "function": "tabUse"
       },
       {
+        "source": "/or/**",
+        "function": "ownAccount"
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }

@@ -17,6 +17,7 @@
 
 const ATOMIZR_SCHEMA_VERSION = 1;
 
+const { aiFetch } = require("./ai");
 const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
 const MAX_RETRIES = 3;
 
@@ -229,7 +230,7 @@ async function callOpenRouter(prompt, apiKey, model, options = {}) {
       body.response_format = { type: responseFormat };
     }
 
-    const res = await fetch(OPENROUTER_API_URL, {
+    const res = await aiFetch(OPENROUTER_API_URL, {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${apiKey}`,

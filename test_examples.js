@@ -27,6 +27,8 @@ const has = (text, passage) =>
   for (const f of fs.readdirSync(path.join(__dirname, "functions")).filter((f) => f.endsWith(".js"))) {
     fs.copyFileSync(path.join(__dirname, "functions", f), path.join(copy, "functions", f));
   }
+  fs.cpSync(path.join(__dirname, "functions", "wikiware"), path.join(copy, "functions", "wikiware"), { recursive: true });
+  fs.symlinkSync(path.join(__dirname, "functions", "node_modules"), path.join(copy, "functions", "node_modules"));
   execFileSync("node", [path.join(copy, "scripts", "build-examples.js")]);
   for (const f of fs.readdirSync(path.join(copy, "public", "examples"))) {
     assert.strictEqual(before[f], fs.readFileSync(path.join(copy, "public", "examples", f), "utf8"),

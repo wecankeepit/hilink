@@ -5,7 +5,7 @@
   "license": "CC0-1.0",
   "scripts": {
     "sync": "node sync-modules.js",
-    "test": "for t in test_*.js; do node \"$t\" || exit 1; done",
+    "test": "for t in test_*.js; do node \"$t\" || exit 1; done; node --test functions/wikiware/shared.test.js",
     "deploy": "npm test && firebase deploy --only hosting,functions,firestore:rules"
   }
 }

@@ -561,6 +561,7 @@ Respond with exactly ONE JSON object. No other text:
     apiKey: "",
     oauthConnected: false,
     selectedModel: "",
+    answeredBy: "",      // the model of the last answer that did not come from an OpenRouter key
     models: [],
     generating: false,
     abortController: null,
@@ -1295,10 +1296,145 @@ If no genuine connection remains:
   }
 
   // ═════════════════════════════════════════════════════════════════════
+  // WHICH AI ANSWERS: the visitor's OpenRouter key when there is one, else
+  // their GitHub Copilot plan or the subscriptions they ask through onebrowser, in its
+  // window, else free AI. All but the first are asked through functions/ai.js.
+  // ═════════════════════════════════════════════════════════════════════
+
+  // Free AI is slower and its requests are counted, and subscriptions answer one
+  // request at a time, so "Auto" stops earlier on both.
+  const SLOW_AUTO_CAP = 10;
+  const autoCap = (cap) => (state.apiKey || (ownPlan.on && !ownPlan.plans) ? cap : SLOW_AUTO_CAP);
+
+  // The account in use, for the visitor. Empty on free AI.
+  const ownName = () => (state.apiKey ? "OpenRouter" : ownPlan.plans ? "onebrowser" : ownPlan.on ? "GitHub Copilot" : "");
+
+  // `own`: why this tool can't run on free AI, for one that can't.
+  // `then`: whether the tab's run starts by itself once there is an account.
+  function readyToAsk({ own = "", then = true } = {}) {
+    if (state.apiKey ? state.selectedModel : !own) return true;
+    state._pendingGeneration = then;
+    if (state.apiKey) openModelSelector();
+    else openKeyWindow(own);
+    return false;
+  }
+
+  function openKeyWindow(why) {
+    $("auth-why").textContent = why;
+    showOverlay("auth-overlay");
+  }
+
+  function chooseModel() {
+    if (state.apiKey) openModelSelector();
+    else accountChoices.open();
+  }
+
+  // What a request to one of our functions carries to say which AI answers it.
+  async function whoAsks({ model = state.selectedModel, web = state.webGrounding } = {}) {
+    if (state.apiKey) return { apiKey: state.apiKey, model: model + (web ? ":online" : "") };
+    if (ownPlan.on) return { pass: await ownPlan.pass() };
+    return { ai: "free", zone: Intl.DateTimeFormat().resolvedOptions().timeZone };
+  }
+
+  // The model named in saved files.
+  const modelName = () => (state.apiKey ? state.selectedModel : state.answeredBy);
+
+  // POST to one of our functions, at its direct URL: Hosting ends a request after
+  // 60 seconds. A long answer comes with spaces in front, and an error can come
+  // with status 200, because the spaces had already been sent.
+  async function askFunction(name, body, signal, who) {
+    const send = async (paid) => {
+      const res = await fetch(`${ATOMIZR_FN_ORIGIN}/${name}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...body, ...paid }),
+        signal,
+      });
+      const data = await res.json().catch(() => ({ error: `The AI could not be reached (HTTP ${res.status}). Try again.` }));
+      if (!res.ok || data.error) throw new Error(data.detail || data.error || `HTTP ${res.status}`);
+      return data;
+    };
+    if (state.apiKey || !ownPlan.plans) return send(await whoAsks(who));
+    return inTurn(() => {
+      if (!ownPlan.plans) throw new Error("The onebrowser window was closed, so no answer came.");
+      return ownPlan.through(send);
+    }, signal);
+  }
+
+  // That window takes one question at a time. Stopping frees the page at
+  // once; the next question waits until the window is done with the one before.
+  let lastTurn = Promise.resolve();
+  function inTurn(work, signal) {
+    const turn = lastTurn.then(() => { signal?.throwIfAborted(); return work(); });
+    lastTurn = turn.catch(() => {});
+    if (!signal) return turn;
+    return Promise.race([turn, new Promise((_, no) => {
+      if (signal.aborted) no(signal.reason);
+      signal.addEventListener("abort", () => no(signal.reason), { once: true });
+    })]);
+  }
+
+  async function askVisitorAi(prompt, signal, opts) {
+    const messages = Array.isArray(prompt) ? prompt : [{ role: "user", content: prompt }];
+    const json = opts.json !== false && state.responseFormat === "json_object";
+    const data = await askFunction("askModel", { messages, ...(json ? { response_format: { type: "json_object" } } : {}) }, signal);
+    state.answeredBy = data.by || "";
+    return data.text;
+  }
+
+  // ── Signing in ──────────────────────────────────────────────────────
+
+  // This site's app at GitHub; functions/wikiware.settings.js holds the same id.
+  const COPILOT = { clientId: "" };
+  const ownPlan = ownAccount({
+    label: "your-project-id.web.app",
+    copilot: COPILOT,
+    back: "/",
+    changed: () => updateAuthUI(),
+    problem: (words) => alert(words),
+  });
+  const accountChoices = accountWindow({
+    copilot: COPILOT,
+    pick: (provider) => {
+      if (provider === "plans") return ownPlan.leave(provider);
+      keepDraft();
+      if (provider === "copilot") ownPlan.leave(provider);
+      else startOAuthLogin();
+    },
+  });
+
+  // The sign-in page replaces this one: what was typed comes back afterwards.
+  const DRAFT_KEY = "hilink-draft";
+  const DRAFT_COUNTS = { vennr: "vennr-n-select", questionr: "questionr-n-select", factcheckr: "factcheckr-n-select" };
+
+  function keepDraft() {
+    if (exampleShown.has(state.mode) || !inputsHaveText()) return;
+    const texts = [...document.querySelectorAll("#doc-panels textarea")].map((t) => [t.id, t.value]);
+    const count = DRAFT_COUNTS[state.mode] ? $(DRAFT_COUNTS[state.mode]).value : null;
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ mode: state.mode, count, texts })); } catch (_) { /* too long to keep */ }
+  }
+
+  function restoreDraft() {
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY));
+      sessionStorage.removeItem(DRAFT_KEY);
+      if (!draft) return;
+      switchMode(draft.mode);
+      if (draft.count) {
+        const select = $(DRAFT_COUNTS[draft.mode]);
+        select.value = draft.count;
+        select.dispatchEvent(new Event("change"));
+      }
+      for (const [id, text] of draft.texts) if ($(id)) $(id).value = text;
+    } catch (_) { /* nothing usable was kept */ }
+  }
+
+  // ═════════════════════════════════════════════════════════════════════
   // OPENROUTER API CALLS
   // ═════════════════════════════════════════════════════════════════════
 
   async function callOpenRouter(prompt, signal, opts = {}) {
+    if (!state.apiKey) return askVisitorAi(prompt, signal, opts);
     const modelId = state.selectedModel + (state.webGrounding ? ":online" : "");
     // `prompt` may be a string (single user turn) or a full messages array
     // (used by the corrective re-prompt conversation).
@@ -1391,21 +1527,11 @@ If no genuine connection remains:
       return;
     }
 
-    if (!state.apiKey) {
-      state._pendingGeneration = true;
-      showOverlay("auth-overlay");
-      return;
-    }
-
-    if (!state.selectedModel) {
-      state._pendingGeneration = true;
-      openModelSelector();
-      return;
-    }
+    if (!readyToAsk()) return;
 
     const selectVal = $("max-hilinks-select").value;
     const autoMode = selectVal === "auto";
-    const maxHilinks = autoMode ? HARD_CAP : parseInt(selectVal, 10);
+    const maxHilinks = autoMode ? autoCap(HARD_CAP) : parseInt(selectVal, 10);
     dismissExampleBanner();
 
     const aIsFirst = doc1.length <= doc2.length;
@@ -1430,7 +1556,7 @@ If no genuine connection remains:
       docA,
       docB,
       aIsDoc1: aIsFirst,
-      model: state.selectedModel,
+      model: modelName() || "free AI",
       maxHilinks: autoMode ? "auto" : maxHilinks,
       status: "generating",
       hilinks: [],
@@ -2009,20 +2135,17 @@ If no genuine connection remains:
   }
 
   function updateAuthUI() {
+    const own = ownName();
     const btn = $("auth-status-btn");
-    if (state.apiKey) {
-      btn.classList.add("connected");
-      btn.classList.remove("disconnected");
-      btn.querySelector(".auth-label").textContent = "connected";
-    } else {
-      btn.classList.remove("connected");
-      btn.classList.add("disconnected");
-      btn.querySelector(".auth-label").textContent = "not connected";
-    }
+    btn.classList.toggle("connected", !!own);
+    btn.querySelector(".auth-label").textContent = own || "free AI";
+    btn.title = ownPlan.plans && !state.apiKey ? ownPlan.line.text : own ? `AI runs on your ${own} account` : "AI is free here. Click to use an account of yours";
+    $("ai-note").style.display = own || state.mode === "transformr" ? "none" : "";
+    updateModelDisplay();
   }
 
   function updateModelDisplay() {
-    const txt = state.selectedModel || "select model";
+    const txt = state.apiKey ? state.selectedModel || "select model" : ownName() || "free AI";
     const display = $("model-display");
     if (display) display.textContent = txt;
     const tmDisplay = $("tm-model-display");
@@ -2259,6 +2382,7 @@ If no genuine connection remains:
     $("transformr-channel-select").style.display = "none";
     $("transformr-ramp-select").style.display = "none";
     $("transformr-gran-select").style.display = "none";
+    $("ai-note").style.display = ownName() || mode === "transformr" ? "none" : "";
     // The OpenRouter picker is meaningless in transformr mode — the model runs
     // locally — so it is hidden there and restored for every other mode.
     $("model-select-btn").style.display = "";
@@ -2277,6 +2401,8 @@ If no genuine connection remains:
     // the END would undo the rebuild's add — leaving a "Reset" button with no
     // reset-mode class, which then dispatches to generate instead of reset.)
     $("generate-btn").classList.remove("reset-mode", "stop-mode");
+    // Likewise the status line: a results view shows its own again.
+    $("generation-status").style.display = "none";
 
     if (mode === "vennr") {
       $("vennr-load-btn").style.display = "inline-block";
@@ -2304,12 +2430,12 @@ If no genuine connection remains:
         $("generate-btn-text").textContent = "Questionr";
       }
     } else if (mode === "contrastr") {
+      $("max-contrastrs-group").style.display = "";
       if (contrastrState.results.length > 0 && contrastrState.docs.length === 2) {
         rebuildContrastrView();
       } else {
         $("doc-panels").style.display = "";
         restoreHilinkPanels();
-        $("max-contrastrs-group").style.display = "";
         $("prep-group").style.display = "";
         $("load-last-btn").style.display = localStorage.getItem("contrastr-last-docs") ? "inline-block" : "none";
         $("contrastr-load-btn").style.display = "inline-block";
@@ -2387,7 +2513,7 @@ If no genuine connection remains:
     } else if (mode === "cleanr") {
       $("cleanr-effort-select").style.display = "inline-block";
       $("cleanr-effort-select").value = state.cleanrEffort;
-      if (cleanrState.complete && cleanrState.body) {
+      if (cleanrState.complete && cleanrState.doc) {
         rebuildCleanrView();
       } else {
         $("doc-panels").style.display = "";
@@ -2417,7 +2543,6 @@ If no genuine connection remains:
       $("generate-btn-text").textContent = "Generate Hilinks";
     }
 
-    $("generation-status").style.display = "none";
     $("clear-btn").style.display = "none";
     $("show-all-btn").style.display = "none";
     if (exampleDismissed.has(mode) && EXAMPLES[mode].empty()) offerExample(mode);
@@ -3628,17 +3753,7 @@ If no genuine connection remains:
       if (!has) { alert(`Please enter text or drop a PDF in Document ${DOC_LABELS[i]}.`); return; }
     }
 
-    if (!state.apiKey) {
-      state._pendingGeneration = true;
-      showOverlay("auth-overlay");
-      return;
-    }
-
-    if (!state.selectedModel) {
-      state._pendingGeneration = true;
-      openModelSelector();
-      return;
-    }
+    if (!readyToAsk()) return;
 
     vennrState.results = [];
     vennrState.sidebarChecked = new Set();
@@ -3971,16 +4086,7 @@ If no genuine connection remains:
   }
 
   async function continueVennrGeneration() {
-    if (!state.apiKey) {
-      state._pendingGeneration = true;
-      showOverlay("auth-overlay");
-      return;
-    }
-    if (!state.selectedModel) {
-      state._pendingGeneration = true;
-      openModelSelector();
-      return;
-    }
+    if (!readyToAsk()) return;
 
     // Disable ∩-only so we continue past the intersection boundary
     vennrState.intersectionOnly = false;
@@ -4156,7 +4262,7 @@ If no genuine connection remains:
       format: "vennr",
       metadata: {
         createdAt: new Date().toISOString(),
-        model: state.selectedModel || "unknown",
+        model: modelName() || "unknown",
         docCount: vennrState.docCount,
         resultCount: vennrState.results.length,
         intersectionOnly: vennrState.intersectionOnly,
@@ -5147,17 +5253,7 @@ Respond with exactly ONE JSON object. No other text:
       if (!has) { alert(`Please enter text or drop a PDF in Document ${DOC_LABELS[i]}.`); return; }
     }
 
-    if (!state.apiKey) {
-      state._pendingGeneration = true;
-      showOverlay("auth-overlay");
-      return;
-    }
-
-    if (!state.selectedModel) {
-      state._pendingGeneration = true;
-      openModelSelector();
-      return;
-    }
+    if (!readyToAsk()) return;
 
     questionrState.nodes = {};
     questionrState.nextId = 0;
@@ -5303,7 +5399,7 @@ Respond with exactly ONE JSON object. No other text:
       format: "questionr",
       metadata: {
         createdAt: new Date().toISOString(),
-        model: state.selectedModel || "unknown",
+        model: modelName() || "unknown",
         docCount: questionrState.docCount,
         tierCount: questionrState.tierRoots.length,
         nodeCount: Object.keys(questionrState.nodes).length,
@@ -5662,16 +5758,7 @@ Respond with exactly ONE JSON object. No other text:
     if (!hasA) { alert("Please enter text or drop a PDF in Document A."); return; }
     if (!hasB) { alert("Please enter text or drop a PDF in Document B."); return; }
 
-    if (!state.apiKey) {
-      state._pendingGeneration = true;
-      showOverlay("auth-overlay");
-      return;
-    }
-    if (!state.selectedModel) {
-      state._pendingGeneration = true;
-      openModelSelector();
-      return;
-    }
+    if (!readyToAsk()) return;
 
     contrastrState.results = [];
     contrastrState.sidebarChecked = new Set();
@@ -5695,7 +5782,7 @@ Respond with exactly ONE JSON object. No other text:
 
     const contrastrSelectVal = $("max-contrastrs-select").value;
     const autoContrastrMode = contrastrSelectVal === "auto";
-    const maxContrastrs = autoContrastrMode ? 50 : parseInt(contrastrSelectVal, 10);
+    const maxContrastrs = autoContrastrMode ? autoCap(50) : parseInt(contrastrSelectVal, 10);
 
     buildContrastrLayout();
 
@@ -5799,16 +5886,7 @@ Respond with exactly ONE JSON object. No other text:
   }
 
   async function continueContrastrGeneration() {
-    if (!state.apiKey) {
-      state._pendingGeneration = true;
-      showOverlay("auth-overlay");
-      return;
-    }
-    if (!state.selectedModel) {
-      state._pendingGeneration = true;
-      openModelSelector();
-      return;
-    }
+    if (!readyToAsk()) return;
 
     state.generating = true;
     state.abortController = new AbortController();
@@ -5822,7 +5900,7 @@ Respond with exactly ONE JSON object. No other text:
 
     const contrastrSelectVal = $("max-contrastrs-select").value;
     const autoContrastrMode = contrastrSelectVal === "auto";
-    const maxContrastrs = autoContrastrMode ? 50 : parseInt(contrastrSelectVal, 10);
+    const maxContrastrs = autoContrastrMode ? autoCap(50) : parseInt(contrastrSelectVal, 10);
 
     pendingReconstruct(contrastrState);
 
@@ -6170,7 +6248,7 @@ Respond with exactly ONE JSON object. No other text:
       format: "contrastr",
       metadata: {
         createdAt: new Date().toISOString(),
-        model: state.selectedModel || "unknown",
+        model: modelName() || "unknown",
         resultCount: contrastrState.results.length,
         complete: contrastrState.complete,
       },
@@ -6802,58 +6880,26 @@ Respond with exactly ONE JSON object. No other text:
 
   // POST to the atomizrGenerate Cloud Function.
   async function callAtomizrApi(docText, signal) {
-    const modelId = state.selectedModel + (state.webGrounding ? ":online" : "");
-    const res = await fetch(`${ATOMIZR_FN_ORIGIN}/atomizrGenerate`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        document: docText,
-        model: modelId,
-        apiKey: state.apiKey,
-        options: {
-          temperature: state.temperature,
-          promptTemplate: state.atomizrPrompt || null,
-          responseFormat: state.responseFormat === "none" ? null : state.responseFormat,
-        },
-      }),
-      signal,
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.detail || err.error || `HTTP ${res.status}`);
-    }
-    // Responses may stream a whitespace heartbeat before the JSON; res.json()
-    // tolerates leading whitespace. Errors can arrive as a 200 body with `error`.
-    const data = await res.json();
-    if (data && data.error) throw new Error(data.detail || data.error);
-    return data;
+    return askFunction("atomizrGenerate", {
+      document: docText,
+      options: {
+        temperature: state.temperature,
+        promptTemplate: state.atomizrPrompt || null,
+        responseFormat: state.responseFormat === "none" ? null : state.responseFormat,
+      },
+    }, signal);
   }
 
   // POST to the /api/atomizr/summarize Cloud Function endpoint — one round.
   async function callSummarizeApi(sentences, signal) {
-    const modelId = state.selectedModel + (state.webGrounding ? ":online" : "");
-    const res = await fetch(`${ATOMIZR_FN_ORIGIN}/atomizrSummarize`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        sentences,
-        model: modelId,
-        apiKey: state.apiKey,
-        options: {
-          temperature: state.temperature,
-          promptTemplate: state.summarizePrompt || null,
-          responseFormat: state.responseFormat === "none" ? null : state.responseFormat,
-        },
-      }),
-      signal,
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.detail || err.error || `HTTP ${res.status}`);
-    }
-    const data = await res.json();
-    if (data && data.error) throw new Error(data.detail || data.error);
-    return data;
+    return askFunction("atomizrSummarize", {
+      sentences,
+      options: {
+        temperature: state.temperature,
+        promptTemplate: state.summarizePrompt || null,
+        responseFormat: state.responseFormat === "none" ? null : state.responseFormat,
+      },
+    }, signal);
   }
 
   // Run summarization rounds 2..targetLevel over one track's level-1 sentences.
@@ -6899,16 +6945,7 @@ Respond with exactly ONE JSON object. No other text:
     if (!doc && !atomPdf) { alert("Please enter a document or drop a PDF to atomize."); return; }
     const cleanFirst = !!($("atomizr-clean-first") && $("atomizr-clean-first").checked);
 
-    if (!state.apiKey) {
-      state._pendingGeneration = true;
-      showOverlay("auth-overlay");
-      return;
-    }
-    if (!state.selectedModel) {
-      state._pendingGeneration = true;
-      openModelSelector();
-      return;
-    }
+    if (!readyToAsk()) return;
 
     atomizrState.doc = doc;
     atomizrState.atoms = [];
@@ -7102,7 +7139,7 @@ Respond with exactly ONE JSON object. No other text:
       format: "atomizr",
       metadata: {
         createdAt: new Date().toISOString(),
-        model: state.selectedModel || "unknown",
+        model: modelName() || "unknown",
         atomCount: atomizrState.atoms.length,
         referenceCount: atomizrState.atomsMeta.length,
         levelCount: 1 + atomizrState.levels.length,
@@ -7244,29 +7281,14 @@ Respond with exactly ONE JSON object. No other text:
   // POST to the deheadrGenerate Cloud Function (direct URL — the Hosting rewrite
   // caps proxied calls at 60s; a real document on a slow model can exceed that).
   async function callDeheadrApi(docText, signal) {
-    const modelId = state.selectedModel + (state.webGrounding ? ":online" : "");
-    const res = await fetch(`${ATOMIZR_FN_ORIGIN}/deheadrGenerate`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        document: docText,
-        model: modelId,
-        apiKey: state.apiKey,
-        options: {
-          temperature: state.temperature,
-          promptTemplate: state.deheadrPrompt || null,
-          responseFormat: state.responseFormat === "none" ? null : state.responseFormat,
-        },
-      }),
-      signal,
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.detail || err.error || `HTTP ${res.status}`);
-    }
-    const data = await res.json();
-    if (data && data.error) throw new Error(data.detail || data.error);
-    return data;
+    return askFunction("deheadrGenerate", {
+      document: docText,
+      options: {
+        temperature: state.temperature,
+        promptTemplate: state.deheadrPrompt || null,
+        responseFormat: state.responseFormat === "none" ? null : state.responseFormat,
+      },
+    }, signal);
   }
 
   async function startDeheadrGeneration() {
@@ -7274,8 +7296,7 @@ Respond with exactly ONE JSON object. No other text:
     const doc = $("deheadr-doc-input") ? $("deheadr-doc-input").value.trim() : "";
     if (!doc) { alert("Please enter a document to de-head."); return; }
 
-    if (!state.apiKey) { state._pendingGeneration = true; showOverlay("auth-overlay"); return; }
-    if (!state.selectedModel) { state._pendingGeneration = true; openModelSelector(); return; }
+    if (!readyToAsk()) return;
 
     deheadrState.doc = doc;
     deheadrState.file = null;
@@ -7539,8 +7560,7 @@ Respond with exactly ONE JSON object. No other text:
     const promptEl = $("factcheckr-prompt-input");
     const promptText = promptEl ? promptEl.value.trim() : "";
 
-    if (!state.apiKey) { state._pendingGeneration = true; showOverlay("auth-overlay"); return; }
-    if (!state.selectedModel) { state._pendingGeneration = true; openModelSelector(); return; }
+    if (!readyToAsk({ own: "Checking facts takes many requests and web searches, so factcheckr needs an OpenRouter account of yours." })) return;
 
     factcheckrState.docs = docs;
     factcheckrState.prompt = promptText;
@@ -8611,8 +8631,7 @@ Respond with exactly ONE JSON object. No other text:
     if (!doc && !pdf) { alert("Please enter a document or drop a PDF to outline."); return; }
     const cleanFirst = !!($("dependr-clean-first") && $("dependr-clean-first").checked);
 
-    if (!state.apiKey) { state._pendingGeneration = true; showOverlay("auth-overlay"); return; }
-    if (!state.selectedModel) { state._pendingGeneration = true; openModelSelector(); return; }
+    if (!readyToAsk()) return;
 
     // Imported .atomizr substrate stays valid only while the text is untouched.
     const useImported = dependrState.substrateReady && !pdf &&
@@ -8825,9 +8844,9 @@ Respond with exactly ONE JSON object. No other text:
         levels: dependrState.levels,
         references: dependrState.atomsMeta,
         levelsMeta: dependrState.levelsMeta,
-        settings: { model: state.selectedModel || "", temperature: state.temperature },
+        settings: { model: modelName() || "", temperature: state.temperature },
       },
-      model: state.selectedModel || "",
+      model: modelName() || "",
       source: dependrState.source,
       callCount: dependrState.callCount,
     });
@@ -9121,15 +9140,7 @@ Respond with exactly ONE JSON object. No other text:
   // `override` can swap the model/reasoning (used by the retry fallback).
   async function callSectionApi(sectionText, signal, override) {
     override = override || {};
-    const modelId = (override.model || state.selectedModel) + (state.webGrounding ? ":online" : "");
-    const res = await fetch(`${ATOMIZR_FN_ORIGIN}/cleanrCleanSection`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, signal,
-      body: JSON.stringify({ sectionText, model: modelId, apiKey: state.apiKey, options: { temperature: state.temperature, reasoning: override.reasoning !== undefined ? override.reasoning : cleanrEffortPayload(), promptTemplate: state.cleanrPrompt || null } }),
-    });
-    if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.detail || e.error || `HTTP ${res.status}`); }
-    const data = await res.json();
-    if (data && data.error) throw new Error(data.detail || data.error);
-    return data;
+    return askFunction("cleanrCleanSection", { sectionText, options: { temperature: state.temperature, reasoning: override.reasoning !== undefined ? override.reasoning : cleanrEffortPayload(), promptTemplate: state.cleanrPrompt || null } }, signal, { model: override.model });
   }
 
   // Clean one section with never-lose-a-section robustness: if the model returns
@@ -9152,15 +9163,7 @@ Respond with exactly ONE JSON object. No other text:
 
   // POST collected refs to /cleanr/reconcile → { references, bibliographyFound }.
   async function callReconcileApi(references, spineText, signal) {
-    const modelId = state.selectedModel + (state.webGrounding ? ":online" : "");
-    const res = await fetch(`${ATOMIZR_FN_ORIGIN}/cleanrReconcile`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, signal,
-      body: JSON.stringify({ references, spineText, model: modelId, apiKey: state.apiKey, options: { reasoning: cleanrEffortPayload() } }),
-    });
-    if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.detail || e.error || `HTTP ${res.status}`); }
-    const data = await res.json();
-    if (data && data.error) throw new Error(data.detail || data.error);
-    return data;
+    return askFunction("cleanrReconcile", { references, spineText, options: { reasoning: cleanrEffortPayload() } }, signal);
   }
 
   // Concurrency pool with progressive completion; aborts when sig is aborted.
@@ -9935,28 +9938,18 @@ Respond with exactly ONE JSON object. No other text:
   // POST the spine to /api/cleanr/refblocks → raw reader entries
   // ([{full,surnames,year,digital}]); the client fold-locates them itself.
   async function callRefblocksApi(doc, signal) {
-    const res = await fetch("/api/cleanr/refblocks", {
-      method: "POST", headers: { "Content-Type": "application/json" }, signal,
-      body: JSON.stringify({ doc, model: state.selectedModel, apiKey: state.apiKey, options: {
-        reasoning: state.cleanrReasoning || { effort: "low" }, temperature: 0,
-      } }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || data.error) throw new Error(data.detail || data.error || `HTTP ${res.status}`);
+    const data = await askFunction("cleanrRefblocks", { doc, options: {
+      reasoning: state.cleanrReasoning || { effort: "low" }, temperature: 0,
+    } }, signal, { web: false });
     return Array.isArray(data.items) ? data.items : [];
   }
 
   // POST one spine chunk to /api/cleanr/tag → [{text,type,work}].
   async function callTagApi(chunk, signal) {
-    const res = await fetch("/api/cleanr/tag", {
-      method: "POST", headers: { "Content-Type": "application/json" }, signal,
-      body: JSON.stringify({ chunk, model: state.selectedModel, apiKey: state.apiKey, options: {
-        reasoning: state.cleanrReasoning || { effort: "low" }, temperature: 0,
-        promptTemplate: (state.cleanrPrompt && /\{\{PASSAGE\}\}/.test(state.cleanrPrompt)) ? state.cleanrPrompt : undefined,
-      } }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || data.error) throw new Error(data.detail || data.error || `HTTP ${res.status}`);
+    const data = await askFunction("cleanrTag", { chunk, options: {
+      reasoning: state.cleanrReasoning || { effort: "low" }, temperature: 0,
+      promptTemplate: (state.cleanrPrompt && /\{\{PASSAGE\}\}/.test(state.cleanrPrompt)) ? state.cleanrPrompt : undefined,
+    } }, signal, { web: false });
     return Array.isArray(data.items) ? data.items : [];
   }
 
@@ -10020,7 +10013,7 @@ Respond with exactly ONE JSON object. No other text:
       source: Object.assign({ kind: mdSpine.source ? mdSpine.source.kind : "pdf" }, mdSpine.source || {}),
       rawText: text, txtText, txtRuns, txtAnchors, main, meta, anchors: [], nonlang: (layout && layout.nonlang) || [],
       _mainText: built.mainText,
-      metadata: { model: state.selectedModel },
+      metadata: { model: modelName() },
     }, opts || {});
   }
 
@@ -10041,7 +10034,7 @@ Respond with exactly ONE JSON object. No other text:
       // entries. Adopt it only if it matches strictly more cites; otherwise keep
       // the deterministic result. High-confidence docs never invoke the model.
       let regions = null;
-      if (clnRefBlocks.shouldRead(r) && state.apiKey) {
+      if (clnRefBlocks.shouldRead(r)) {
         try {
           const items = await callRefblocksApi(spineText, sig);
           const built = clnRefBlocks.buildEntries(spineText, items);
@@ -10732,8 +10725,7 @@ Respond with exactly ONE JSON object. No other text:
     const pasted = $("cleanr-doc-input") ? $("cleanr-doc-input").value.trim() : "";
     const pdf = cleanrState.pdfFile;
     if (!pdf && !pasted) { alert("Attach a PDF or paste text to clean."); return; }
-    if (!state.apiKey) { state._pendingGeneration = true; showOverlay("auth-overlay"); return; }
-    if (!state.selectedModel) { state._pendingGeneration = true; openModelSelector(); return; }
+    if (!readyToAsk()) return;
 
     cleanrState.raw = pasted; cleanrState.doc = null; cleanrState.complete = false;
     if (!pdf) { try { localStorage.setItem("cleanr-last-doc", JSON.stringify({ doc: pasted })); } catch (e) { /* ignore */ } }
@@ -10773,7 +10765,7 @@ Respond with exactly ONE JSON object. No other text:
       const N = chunks.length;
       const perChunk = new Array(N);
       let done = 0;
-      const mkMeta = (extra) => Object.assign({ model: state.selectedModel, chunks: N, nonlang: (layout.nonlang || []).length, splices: lin.provenance.filter((p) => p.kind === "ref").length, apparatus: apparatus.length }, extra || {});
+      const mkMeta = (extra) => Object.assign({ model: modelName(), chunks: N, nonlang: (layout.nonlang || []).length, splices: lin.provenance.filter((p) => p.kind === "ref").length, apparatus: apparatus.length }, extra || {});
       const collect = () => mergeSpans([...clnV3.locateSpans(mdText, perChunk.filter(Boolean)).spans, ...known]);
 
       // nonlang regions (tables/figures) -> token-run spans, lifted out of main
@@ -10929,8 +10921,7 @@ Respond with exactly ONE JSON object. No other text:
     const d = cleanrState.doc;
     if (!d || !(d.nonlang || []).length) return;
     if (!cleanrState.pdfFile) { alert("Descriptions need the original PDF attached."); return; }
-    if (!state.apiKey) { showOverlay("auth-overlay"); return; }
-    if (!state.selectedModel) { openModelSelector(); return; }
+    if (!readyToAsk({ own: "Describing figures takes a model that sees pictures, so it needs an OpenRouter account of yours.", then: false })) return;
     const orig = btn.textContent; btn.disabled = true;
     try {
       btn.textContent = "rendering…";
@@ -12369,8 +12360,7 @@ Respond with exactly ONE JSON object and no other text:
         null, null);
       return;
     }
-    if (!state.apiKey) { renderTreemapprMaps(); showOverlay("auth-overlay"); return; }
-    if (!state.selectedModel) { renderTreemapprMaps(); openModelSelector(); return; }
+    if (!readyToAsk({ then: false })) { renderTreemapprMaps(); return; }
     state.generating = true;
     state.abortController = new AbortController();
     $("header-stop-btn").style.display = "inline-block";
@@ -12402,7 +12392,7 @@ Respond with exactly ONE JSON object and no other text:
             agreement,
             valence: treemapprValence(agreement),
             regions,
-            model: state.selectedModel || null,
+            model: modelName() || null,
             ranAt: new Date().toISOString(),
             prompt,
             response: typeof raw === "string" ? raw : JSON.stringify(raw),
@@ -12455,7 +12445,7 @@ Respond with exactly ONE JSON object and no other text:
       format: "treemappr",
       metadata: {
         createdAt: new Date().toISOString(),
-        model: state.selectedModel || "unknown",
+        model: modelName() || "unknown",
         sourceFormat: treemapprState.sourceFormat,
         sourceName: treemapprState.sourceName || null,
         docCount: treemapprState.docCount,
@@ -13193,10 +13183,7 @@ Respond with exactly ONE JSON object and no other text:
     });
 
     // treemappr fixed-footer controls (delegate to the same handlers).
-    on("tm-model-btn", "click", () => {
-      if (!state.apiKey) { showOverlay("auth-overlay"); return; }
-      openModelSelector();
-    });
+    on("tm-model-btn", "click", chooseModel);
     on("tm-settings-btn", "click", () => $("api-settings-btn").click());
     on("tm-prompt-btn", "click", () => $("api-settings-btn").click());
     on("tm-load-btn", "click", () => $("treemappr-file-input").click());
@@ -13234,14 +13221,16 @@ Respond with exactly ONE JSON object and no other text:
 
     on("auth-status-btn", "click", () => {
       if (state.apiKey) {
-        if (confirm("Disconnect from OpenRouter?")) {
+        if (confirm("Disconnect from OpenRouter and go back to free AI?")) {
           state.apiKey = "";
           state.oauthConnected = false;
           saveState();
           updateAuthUI();
         }
+      } else if (ownPlan.on) {
+        if (confirm(ownPlan.plans ? "Close onebrowser's window and go back to free AI?" : "Sign out of GitHub Copilot and go back to free AI?")) ownPlan.signOut();
       } else {
-        showOverlay("auth-overlay");
+        accountChoices.open();
       }
     });
 
@@ -13296,15 +13285,14 @@ Respond with exactly ONE JSON object and no other text:
       btn.textContent = "Validate & Continue";
     });
 
-    on("oauth-login-btn", "click", startOAuthLogin);
-
-    on("model-select-btn", "click", () => {
-      if (!state.apiKey) {
-        showOverlay("auth-overlay");
-        return;
-      }
-      openModelSelector();
+    on("oauth-login-btn", "click", () => { keepDraft(); startOAuthLogin(); });
+    on("ai-note-btn", "click", () => accountChoices.open());
+    on("paste-key-btn", "click", () => {
+      closeOverlay("settings-overlay");
+      openKeyWindow("What you run here then goes to your account, on the model you choose.");
     });
+
+    on("model-select-btn", "click", chooseModel);
 
     on("model-close", "click", () => {
       closeOverlay("model-overlay");
@@ -13653,10 +13641,9 @@ Respond with exactly ONE JSON object and no other text:
     updateModelDisplay();
 
     // Handle OAuth callback
-    const oauthSuccess = await handleOAuthCallback();
-    if (oauthSuccess) {
-      updateAuthUI();
-    }
+    restoreDraft();
+    ownPlan.start();
+    await handleOAuthCallback();
 
     // Show the opening tab's example on a fresh visit.
     showExample(state.mode);

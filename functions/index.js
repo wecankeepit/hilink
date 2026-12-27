@@ -12,6 +12,8 @@ const cleanrV3 = require("./cleanr-v3");
 const cleanrRefBlocks = require("./cleanr-refblocks");
 const cleanrPipeline = require("./cleanr-pipeline");
 const { handleTabUse } = require("./tab-use");
+const ai = require("./ai");
+const { makeBloomwinnowCaller } = require("./bloomwinnow");
 
 /**
  * Run a long async producer, streaming a whitespace heartbeat (~every 15s) so
@@ -25,7 +27,7 @@ async function sendWithHeartbeat(res, produce, errLabel) {
   res.set("Content-Type", "application/json");
   const hb = setInterval(() => { try { res.write(" "); } catch (_) { /* ignore */ } }, 15000);
   try {
-    const result = await produce();
+    const result = ai.named(await Promise.race([produce(), ai.nextAsk()]));
     clearInterval(hb);
     if (res.headersSent) res.end(JSON.stringify(result));
     else res.status(200).json(result);
@@ -135,7 +137,7 @@ exports.vennrGenerate = onRequest(
         timeoutMs: 480000, // 8 min, leaving 1 min buffer for CF timeout
       });
 
-      res.status(200).json(result);
+      res.status(200).json(ai.named(result));
     } catch (e) {
       console.error("vennrGenerate error:", e.message);
       res.status(500).json({
@@ -221,7 +223,7 @@ exports.contrastrGenerate = onRequest(
         }
       );
 
-      res.status(200).json(result);
+      res.status(200).json(ai.named(result));
     } catch (e) {
       console.error("contrastrGenerate error:", e.message);
       res.status(500).json({
@@ -258,10 +260,10 @@ exports.contrastrGenerate = onRequest(
 exports.atomizrGenerate = onRequest(
   {
     timeoutSeconds: 300,
-    memory: "512MiB",
+    ...ai.OPTIONS,
     cors: true,
   },
-  async (req, res) => {
+  ai.withVisitorAi(async (req, res) => {
     if (req.method !== "POST") {
       res.status(405).json({ error: "Method not allowed. Use POST." });
       return;
@@ -295,7 +297,7 @@ exports.atomizrGenerate = onRequest(
       promptTemplate: options?.promptTemplate,
       responseFormat: options?.responseFormat,
     }), "Generation failed");
-  }
+  })
 );
 
 /**
@@ -323,10 +325,10 @@ exports.atomizrGenerate = onRequest(
 exports.atomizrSummarize = onRequest(
   {
     timeoutSeconds: 300,
-    memory: "512MiB",
+    ...ai.OPTIONS,
     cors: true,
   },
-  async (req, res) => {
+  ai.withVisitorAi(async (req, res) => {
     if (req.method !== "POST") {
       res.status(405).json({ error: "Method not allowed. Use POST." });
       return;
@@ -357,7 +359,7 @@ exports.atomizrSummarize = onRequest(
         responseFormat: options?.responseFormat,
       }
     ), "Summarization failed");
-  }
+  })
 );
 
 /**
@@ -388,10 +390,10 @@ exports.atomizrSummarize = onRequest(
 exports.deheadrGenerate = onRequest(
   {
     timeoutSeconds: 300,
-    memory: "512MiB",
+    ...ai.OPTIONS,
     cors: true,
   },
-  async (req, res) => {
+  ai.withVisitorAi(async (req, res) => {
     if (req.method !== "POST") {
       res.status(405).json({ error: "Method not allowed. Use POST." });
       return;
@@ -424,7 +426,7 @@ exports.deheadrGenerate = onRequest(
       promptTemplate: options?.promptTemplate,
       responseFormat: options?.responseFormat,
     }), "Generation failed");
-  }
+  })
 );
 
 /**
@@ -437,8 +439,8 @@ exports.deheadrGenerate = onRequest(
  * Response: { body, references, truncated }
  */
 exports.cleanrCleanSection = onRequest(
-  { timeoutSeconds: 300, memory: "512MiB", cors: true },
-  async (req, res) => {
+  { timeoutSeconds: 300, ...ai.OPTIONS, cors: true },
+  ai.withVisitorAi(async (req, res) => {
     if (req.method !== "POST") { res.status(405).json({ error: "Method not allowed. Use POST." }); return; }
     const { sectionText, model, apiKey, options } = req.body || {};
     if (!apiKey || typeof apiKey !== "string") { res.status(400).json({ error: "apiKey is required" }); return; }
@@ -449,7 +451,7 @@ exports.cleanrCleanSection = onRequest(
       temperature: options?.temperature,
       promptTemplate: options?.promptTemplate,
     }), "Section clean failed");
-  }
+  })
 );
 
 /**
@@ -462,8 +464,8 @@ exports.cleanrCleanSection = onRequest(
  * Response: { references, bibliographyFound, truncated }
  */
 exports.cleanrReconcile = onRequest(
-  { timeoutSeconds: 300, memory: "512MiB", cors: true },
-  async (req, res) => {
+  { timeoutSeconds: 300, ...ai.OPTIONS, cors: true },
+  ai.withVisitorAi(async (req, res) => {
     if (req.method !== "POST") { res.status(405).json({ error: "Method not allowed. Use POST." }); return; }
     const { references, spineText, bibText, model, apiKey, options } = req.body || {};
     if (!apiKey || typeof apiKey !== "string") { res.status(400).json({ error: "apiKey is required" }); return; }
@@ -473,7 +475,7 @@ exports.cleanrReconcile = onRequest(
       reasoning: options?.reasoning,
       bibText: bibText || undefined,
     }), "Reconcile failed");
-  }
+  })
 );
 
 /**
@@ -488,8 +490,8 @@ exports.cleanrReconcile = onRequest(
  * Response: { items: [{text,type,work}], finish }
  */
 exports.cleanrTag = onRequest(
-  { timeoutSeconds: 300, memory: "512MiB", cors: true },
-  async (req, res) => {
+  { timeoutSeconds: 300, ...ai.OPTIONS, cors: true },
+  ai.withVisitorAi(async (req, res) => {
     if (req.method !== "POST") { res.status(405).json({ error: "Method not allowed. Use POST." }); return; }
     const { chunk, model, apiKey, options } = req.body || {};
     if (!apiKey || typeof apiKey !== "string") { res.status(400).json({ error: "apiKey is required" }); return; }
@@ -505,7 +507,7 @@ exports.cleanrTag = onRequest(
           max_tokens: options?.maxTokens ?? 32000,
         };
         if (options?.reasoning) body.reasoning = options.reasoning;
-        const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        const r = await ai.aiFetch("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST",
           headers: {
             "Authorization": `Bearer ${apiKey}`,
@@ -535,7 +537,7 @@ exports.cleanrTag = onRequest(
       const { items, finish } = await cleanrV3.tagChunk(chunk, callLLM, { prompt: options?.promptTemplate });
       return { items, finish };
     }, "Tag failed");
-  }
+  })
 );
 
 /**
@@ -554,8 +556,8 @@ exports.cleanrTag = onRequest(
  * Response: { "items": [{ "full", "surnames":[], "year", "digital" }, ...] }
  */
 exports.cleanrRefblocks = onRequest(
-  { timeoutSeconds: 300, memory: "512MiB", cors: true },
-  async (req, res) => {
+  { timeoutSeconds: 300, ...ai.OPTIONS, cors: true },
+  ai.withVisitorAi(async (req, res) => {
     if (req.method !== "POST") { res.status(405).json({ error: "Method not allowed. Use POST." }); return; }
     const { doc, model, apiKey, options } = req.body || {};
     if (!apiKey || typeof apiKey !== "string") { res.status(400).json({ error: "apiKey is required" }); return; }
@@ -571,7 +573,7 @@ exports.cleanrRefblocks = onRequest(
           max_tokens: options?.maxTokens ?? 32000,
         };
         if (options?.reasoning) body.reasoning = options.reasoning;
-        const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        const r = await ai.aiFetch("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST",
           headers: {
             "Authorization": `Bearer ${apiKey}`,
@@ -601,7 +603,7 @@ exports.cleanrRefblocks = onRequest(
       const items = await cleanrRefBlocks.readEntries(doc, callLLM, { prompt: options?.promptTemplate, maxChars: options?.maxChars });
       return { items };
     }, "Refblocks failed");
-  }
+  })
 );
 
 /**
@@ -717,7 +719,8 @@ exports.cleanrDescribe = onRequest(
  *   {
  *     "pdfUrl":   "https://…/doc.pdf",   // OR "pdfBase64": "<base64 PDF bytes>"
  *     "model":    "~google/gemini-flash-latest",  // optional; this is the default
- *     "apiKey":   "sk-or-v1-...",        // REQUIRED — caller's OpenRouter key
+ *     "apiKey":   "sk-or-v1-...",        // REQUIRED — caller's OpenRouter key, OR
+ *     "bloomwinnowKey": "bw_...",        // caller's bloomwinnow key: their subscriptions answer (model and options are not used)
  *     "options":  { "promptTemplate"?, "reasoning"?, "temperature"?, "maxChars"? }
  *   }
  * Response: { cleanrVersion, reconciled, mainText, meta[], nonlang[], pdfText,
@@ -727,9 +730,10 @@ exports.cleanrAssemble = onRequest(
   { timeoutSeconds: 3600, memory: "1GiB", cors: true },
   async (req, res) => {
     if (req.method !== "POST") { res.status(405).json({ error: "Method not allowed. Use POST." }); return; }
-    const { pdfUrl, pdfBase64, model: modelIn, apiKey, options } = req.body || {};
-    const model = (typeof modelIn === "string" && modelIn.trim()) ? modelIn : "~google/gemini-flash-latest";
-    if (!apiKey || typeof apiKey !== "string") { res.status(400).json({ error: "apiKey is required" }); return; }
+    const { pdfUrl, pdfBase64, model: modelIn, apiKey, bloomwinnowKey, options } = req.body || {};
+    const subs = typeof bloomwinnowKey === "string" && bloomwinnowKey !== "";
+    const model = subs ? "bloomwinnow" : (typeof modelIn === "string" && modelIn.trim()) ? modelIn : "~google/gemini-flash-latest";
+    if (!subs && (!apiKey || typeof apiKey !== "string")) { res.status(400).json({ error: "apiKey is required" }); return; }
     if ((typeof pdfUrl !== "string" || !pdfUrl.trim()) && (typeof pdfBase64 !== "string" || !pdfBase64.trim())) {
       res.status(400).json({ error: "pdfUrl or pdfBase64 is required" }); return;
     }
@@ -747,7 +751,9 @@ exports.cleanrAssemble = onRequest(
       // 2. Extract spine via the canonical Cloud Run extractor.
       const spine = await cleanrPipeline.extractSpine(buf, { name: "document.pdf" });
       // 3. In-process LLM dispatch (caller's key pays).
-      const tagLLM = makeOpenRouterCaller({ model, apiKey, options, xTitle: "hilink-cleanr-assemble" });
+      const tagLLM = subs
+        ? makeBloomwinnowCaller({ key: bloomwinnowKey })
+        : makeOpenRouterCaller({ model, apiKey, options, xTitle: "hilink-cleanr-assemble" });
       const tagFn = async (chunk) => (await cleanrV3.tagChunk(chunk, tagLLM, { prompt: options?.promptTemplate })).items;
       const refblocksFn = async (doc) => cleanrRefBlocks.readEntries(doc, tagLLM, { maxChars: options?.maxChars });
       // 4. Assemble + project to the response artifact.
@@ -816,7 +822,7 @@ exports.questionrGenerate = onRequest(
         timeoutMs: 480000,
       });
 
-      res.status(200).json(result);
+      res.status(200).json(ai.named(result));
     } catch (e) {
       console.error("questionrGenerate error:", e.message);
       res.status(500).json({
@@ -995,3 +1001,11 @@ exports.tabUse = onRequest({ maxInstances: 2 }, (req, res) =>
     return admin.firestore();
   })
 );
+
+/** One request to free AI, or to an account or subscription of the visitor's own (ai.js). */
+exports.askModel = onRequest(
+  { timeoutSeconds: 300, ...ai.OPTIONS, cors: true },
+  ai.withVisitorAi((req, res) => ai.askModel(req, res, sendWithHeartbeat))
+);
+
+exports.ownAccount = onRequest({ timeoutSeconds: 60, ...ai.OPTIONS, memory: "256MiB" }, ai.ownAccount);

@@ -1,4 +1,6 @@
 {
   "indexes": [],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    { "collectionGroup": "_rateLimits", "fieldPath": "expireAt", "ttl": true, "indexes": [] }
+  ]
 }
