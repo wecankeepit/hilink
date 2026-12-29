@@ -22,9 +22,9 @@ const PER_MINUTE = 40;
 const NO_MODEL = "visitor";
 const LOCALHOST = /^http:\/\/localhost(:\d+)?$/;
 
-const USED_UP = "Today's free AI is used up. It comes back at midnight UTC, or you can use AI you've already paid for.";
-const NONE_ANSWERED = "Free AI couldn't answer that just now. Try again in a while, or use AI you've already paid for.";
-const TOO_LONG = "That is too long for free AI. Use a shorter text, or AI you've already paid for.";
+const USED_UP = "Today's free AI is used up. It comes back at midnight UTC, or you can use your own AI, free or paid.";
+const NONE_ANSWERED = "Free AI couldn't answer that just now. Try again in a while, or use your own AI, free or paid.";
+const TOO_LONG = "That is too long for free AI. Use a shorter text, or your own AI, free or paid.";
 const TOO_FAST = "Too many requests. Try again in a minute.";
 
 /** What a function that asks for visitors needs. The Copilot secret only once the site has its app: a deploy stops at one that doesn't exist. */

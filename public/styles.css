@@ -175,7 +175,7 @@ body {
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
@@ -188,7 +188,7 @@ body {
 }
 
 .mode-btn:hover {
-  color: var(--text-secondary);
+  color: var(--text);
 }
 
 .mode-btn.active {
@@ -2926,4 +2926,29 @@ mark.dependr-sec-underline {
   color: var(--text-secondary, #888);
   padding-left: 4px;
   white-space: nowrap;
+}
+
+/* ── Phones ────────────────────────────────────────────────────────── */
+/* The side list starts folded and opens over the text (app.js, foldSidebarOnPhone); documents stand one below the other. */
+@media (max-width: 768px) {
+  .vennr-layout, .vennr-doc-panels { flex-direction: column; align-items: stretch; width: 100%; }
+  .vennr-doc-panel { flex: none; width: 100%; min-width: 0; max-width: none; overflow-wrap: anywhere; }
+  .vennr-sidebar { max-width: 85vw; box-shadow: var(--shadow-sm); }
+  .vennr-sidebar-header { padding: 4px 0 4px 10px; }
+  .vennr-sidebar.collapsed .vennr-sidebar-header { padding: 4px 0; }
+  .vennr-sidebar-toggle { width: 36px; height: 40px; }
+  .vennr-sidebar.collapsed > :not(.vennr-sidebar-header) { display: none; }
+  .fc-sidebar { position: static; width: 100%; max-height: none; }
+  .controls-bar { padding: 14px 12px; }
+  .control-group { min-width: 0; max-width: 100%; }
+  .model-row { flex-wrap: wrap; }
+  .model-row > *, .control-group select { max-width: 100%; }
+  .model-select-btn { min-width: 0; }
+  #transformr-local-note { white-space: normal; }
+  .doc-panels { grid-template-columns: minmax(0, 1fr); }
+  .deheadr-handoff .secondary-btn, .cleanr-handoff .secondary-btn { flex: 0 0 auto; }
+  .cleanr-linked { flex-direction: column; min-width: 0; }
+  .cleanr-sidebar { flex: none; max-width: none; max-height: 40vh; }
+  .cleanr-linked > * { min-width: 0; }
+  .cleanr-boxes { grid-template-columns: minmax(0, 1fr) !important; }   /* set in app.js, four beside each other */
 }

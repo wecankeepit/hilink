@@ -31,6 +31,9 @@ const QUICK_FIRST = ["google/gemini-3.5-flash-lite", "upstage/solar-mini-4-5", "
    list, the flash models chose better than the two quick ones, in about 30 seconds against 15. */
 const CAREFUL_FIRST = ["google/gemini-3.8-flash", "google/gemini-3-flash-preview", "google/gemini-3.5-flash-lite", "upstage/solar-mini-4-5"];
 
+/** Time zones of the EEA, the UK and Switzerland, where Google's free models may not serve visitors. Every Europe/ zone counts; the others are parts of the EEA. */
+const EEA_ZONE = /^(Europe\/|Atlantic\/(Reykjavik|Canary|Madeira|Azores)|Arctic\/Longyearbyen|Asia\/(Nicosia|Famagusta)|Africa\/Ceuta|America\/(Cayenne|Martinique|Guadeloupe|Marigot)|Indian\/(Reunion|Mayotte))/;
+
 /** The day's free runs are used up. */
 class UsedUp extends Error {}
 
@@ -171,7 +174,7 @@ function asker({ signIn, models, zone, first = QUICK_FIRST, origin = SITE.addres
         const until = Date.now() + time;
         const { cid, tid } = await call("runTurn", {
             prompt,
-            ...(/^Europe\//.test(zone) ? { region: "eea" } : {}),
+            ...(EEA_ZONE.test(zone) ? { region: "eea" } : {}),
             council: {
                 peers: [{ id: "a", role: "council", color: "#4f46e5", root: "free", model }],
                 secretary: { id: "secretary", role: "secretary", color: "#64748b" },
@@ -218,4 +221,4 @@ function asker({ signIn, models, zone, first = QUICK_FIRST, origin = SITE.addres
     };
 }
 
-module.exports = { choose, catalog, member, asker, siteKey, workTicket, fromFirestore, AVOID, QUICK_FIRST, CAREFUL_FIRST, UsedUp };
+module.exports = { choose, catalog, member, asker, siteKey, workTicket, fromFirestore, EEA_ZONE, AVOID, QUICK_FIRST, CAREFUL_FIRST, UsedUp };

@@ -3088,7 +3088,16 @@ If no genuine connection remains:
     return vennrState;
   }
 
+  // A phone has no room beside the text for an open side list: there it starts folded, opens over the text,
+  // and the documents stand one below the other (styles.css, "Phones").
+  const PHONE = window.matchMedia("(max-width: 768px)");
+
+  function foldSidebarOnPhone() {
+    if (PHONE.matches) document.querySelector("#vennr-sidebar:not(.collapsed) .vennr-sidebar-toggle")?.click();
+  }
+
   function setSidebarMargin(width) {
+    if (PHONE.matches) width = 36;
     const main = document.querySelector(".main-content");
     if (main) main.style.marginLeft = width + "px";
   }
@@ -3172,6 +3181,7 @@ If no genuine connection remains:
 
     document.body.appendChild(sidebar);
     setSidebarMargin(280);
+    foldSidebarOnPhone();
 
     const panelsContainer = document.createElement("div");
     panelsContainer.id = "vennr-doc-panels";
@@ -3650,8 +3660,9 @@ If no genuine connection remains:
     // Precompute per-panel offset endpoints:
     //   atTop = 0  →  panel tops aligned (natural position)
     //   atBottom = height difference  →  panel bottoms aligned
+    const stacked = PHONE.matches;   // one below the other: nothing to align, but still go to the highlight
     const offsets = panels.map((p, i) => {
-      if (i === anchorIdx) return null;
+      if (stacked || i === anchorIdx) return null;
       const heightDiff = anchorPanelH - p.offsetHeight;
       if (heightDiff <= 0) return null; // same height or taller — no shift needed
       return {
@@ -3661,7 +3672,7 @@ If no genuine connection remains:
     });
 
     const hasWork = offsets.some(o => o !== null);
-    if (!hasWork) return;
+    if (!hasWork && !stacked) return;
 
     // Prepare non-anchor panels for GPU compositing
     panels.forEach((p, i) => {
@@ -4709,6 +4720,7 @@ Respond with exactly ONE JSON object. No other text:
 
     document.body.appendChild(sidebar);
     setSidebarMargin(280);
+    foldSidebarOnPhone();
 
     const panelsContainer = document.createElement("div");
     panelsContainer.id = "vennr-doc-panels";
@@ -5622,6 +5634,7 @@ Respond with exactly ONE JSON object. No other text:
 
     document.body.appendChild(sidebar);
     setSidebarMargin(280);
+    foldSidebarOnPhone();
 
     const panelsContainer = document.createElement("div");
     panelsContainer.id = "vennr-doc-panels";
@@ -6545,6 +6558,7 @@ Respond with exactly ONE JSON object. No other text:
 
     document.body.appendChild(sidebar);
     setSidebarMargin(280);
+    foldSidebarOnPhone();
 
     const panelsContainer = document.createElement("div");
     panelsContainer.id = "vennr-doc-panels";
@@ -8177,6 +8191,7 @@ Respond with exactly ONE JSON object. No other text:
 
     document.body.appendChild(sidebar);
     setSidebarMargin(300);
+    foldSidebarOnPhone();
 
     const panelsContainer = document.createElement("div");
     panelsContainer.id = "vennr-doc-panels";
@@ -11552,6 +11567,7 @@ Respond with exactly ONE JSON object. No other text:
     sidebar.appendChild(content);
     document.body.appendChild(sidebar);
     setSidebarMargin(280);
+    foldSidebarOnPhone();
 
     const panels = document.createElement("div");
     panels.id = "vennr-doc-panels";
