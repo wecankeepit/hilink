@@ -2584,7 +2584,7 @@ If no genuine connection remains:
       panel.innerHTML = `
         <div class="panel-header"><span class="panel-label" id="label-${i}">Document ${i}</span></div>
         <textarea id="doc${i}-input" class="doc-input" placeholder="Enter or paste markdown..." spellcheck="false"></textarea>
-        <div id="doc${i}-rendered" class="doc-rendered" style="display:none"></div>
+        <div id="doc${i}-rendered" class="doc-rendered" tabindex="0" role="region" aria-label="Text" style="display:none"></div>
       `;
       container.appendChild(panel);
     }
@@ -2605,7 +2605,7 @@ If no genuine connection remains:
       panel.innerHTML = `
         <div class="panel-header"><span class="panel-label">Document ${label}</span></div>
         <textarea id="vennr-input-${i}" class="doc-input" placeholder="Enter or paste markdown..." spellcheck="false"></textarea>
-        <div id="vennr-rendered-${i}" class="doc-rendered" style="display:none"></div>
+        <div id="vennr-rendered-${i}" class="doc-rendered" tabindex="0" role="region" aria-label="Text" style="display:none"></div>
       `;
       container.appendChild(panel);
     }
@@ -3193,7 +3193,7 @@ If no genuine connection remains:
       panel.className = "vennr-doc-panel";
       panel.innerHTML = `
         <div class="panel-header"><span class="panel-label">Document ${label}</span>${panelCopyBtnHTML()}</div>
-        <div class="doc-rendered" id="vennr-doc-${i}" style="display:block">${renderMarkdown(displayDoc(vennrState, i))}</div>
+        <div class="doc-rendered" tabindex="0" role="region" aria-label="Text" id="vennr-doc-${i}" style="display:block">${renderMarkdown(displayDoc(vennrState, i))}</div>
       `;
       wirePanelCopy(panel, vennrState.docs[i]);
       panelsContainer.appendChild(panel);
@@ -3366,11 +3366,13 @@ If no genuine connection remains:
     const caret = document.createElement("span");
     caret.className = "vennr-folder-caret expanded";
     caret.textContent = "▶";
+    pressable(caret, `Items of: ${label}`, true);
 
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.checked = true;
     checkbox.className = "vennr-folder-checkbox";
+    checkbox.setAttribute("aria-label", `Show all of: ${label}`);
 
     const labelSpan = document.createElement("span");
     labelSpan.className = "vennr-folder-label";
@@ -3403,6 +3405,7 @@ If no genuine connection remains:
     caret.addEventListener("click", (e) => {
       e.stopPropagation();
       const expanded = caret.classList.toggle("expanded");
+      caret.setAttribute("aria-expanded", expanded);
       items.style.display = expanded ? "" : "none";
       const ss = activeSidebarState();
       if (expanded) ss.sidebarExpanded.add(groupKey);
@@ -3427,6 +3430,15 @@ If no genuine connection remains:
     });
 
     return folder;
+  }
+
+  /** Makes a part that only reacted to a mouse a button for keys, screen readers and AI agents too. */
+  function pressable(el, name, expanded) {
+    el.setAttribute("role", "button");
+    el.tabIndex = 0;
+    el.setAttribute("aria-label", name);
+    el.setAttribute("aria-expanded", expanded);
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); } });
   }
 
   function addSidebarItem(result) {
@@ -3457,6 +3469,7 @@ If no genuine connection remains:
     const tag = result.label || `#${result.id + 1}`;
     const heading = result.title || result.description;
     labelText.textContent = `${tag} — ${heading}`;
+    checkbox.setAttribute("aria-label", `Show ${tag}: ${heading}`);
     labelText.title = result.title ? `${result.title}\n${result.description}` : result.description;
     labelWrap.appendChild(labelText);
 
@@ -3520,8 +3533,9 @@ If no genuine connection remains:
       const open = detail.style.display === "none";
       detail.style.display = open ? "" : "none";
       item.classList.toggle("expanded", open);
+      expandBtn.setAttribute("aria-expanded", open);
     };
-    if (expandBtn) expandBtn.addEventListener("click", toggleDetail);
+    if (expandBtn) { pressable(expandBtn, `Agreement ${expandBtn.textContent}: why`, false); expandBtn.addEventListener("click", toggleDetail); }
 
     checkbox.addEventListener("change", () => {
       const ss = activeSidebarState();
@@ -4339,10 +4353,10 @@ If no genuine connection remains:
         const caret = folder.querySelector(".vennr-folder-caret");
         const items = folder.querySelector(".vennr-folder-items");
         if (vennrState.sidebarExpanded.has(gk)) {
-          if (caret) caret.classList.add("expanded");
+          if (caret) { caret.classList.add("expanded"); caret.setAttribute("aria-expanded", "true"); }
           if (items) items.style.display = "";
         } else {
-          if (caret) caret.classList.remove("expanded");
+          if (caret) { caret.classList.remove("expanded"); caret.setAttribute("aria-expanded", "false"); }
           if (items) items.style.display = "none";
         }
         updateFolderCheckboxState(folder);
@@ -4478,10 +4492,10 @@ If no genuine connection remains:
           const items = folder.querySelector(".vennr-folder-items");
           if (gk === firstResult.groupKey) {
             vennrState.sidebarExpanded.add(gk);
-            if (caret) caret.classList.add("expanded");
+            if (caret) { caret.classList.add("expanded"); caret.setAttribute("aria-expanded", "true"); }
             if (items) items.style.display = "";
           } else {
-            if (caret) caret.classList.remove("expanded");
+            if (caret) { caret.classList.remove("expanded"); caret.setAttribute("aria-expanded", "false"); }
             if (items) items.style.display = "none";
           }
           updateFolderCheckboxState(folder);
@@ -4532,7 +4546,7 @@ If no genuine connection remains:
       panel.innerHTML = `
         <div class="panel-header"><span class="panel-label">Document ${label}</span></div>
         <textarea id="questionr-input-${i}" class="doc-input" placeholder="Enter or paste markdown..." spellcheck="false"></textarea>
-        <div id="questionr-rendered-${i}" class="doc-rendered" style="display:none"></div>
+        <div id="questionr-rendered-${i}" class="doc-rendered" tabindex="0" role="region" aria-label="Text" style="display:none"></div>
       `;
       container.appendChild(panel);
     }
@@ -4732,7 +4746,7 @@ Respond with exactly ONE JSON object. No other text:
       panel.className = "vennr-doc-panel";
       panel.innerHTML = `
         <div class="panel-header"><span class="panel-label">Document ${label}</span></div>
-        <div class="doc-rendered" id="vennr-doc-${i}" style="display:block">${renderMarkdown(displayDoc(questionrState, i))}</div>
+        <div class="doc-rendered" tabindex="0" role="region" aria-label="Text" id="vennr-doc-${i}" style="display:block">${renderMarkdown(displayDoc(questionrState, i))}</div>
       `;
       panelsContainer.appendChild(panel);
     }
@@ -5646,7 +5660,7 @@ Respond with exactly ONE JSON object. No other text:
       panel.className = "vennr-doc-panel";
       panel.innerHTML = `
         <div class="panel-header"><span class="panel-label">Document ${label}</span>${panelCopyBtnHTML()}</div>
-        <div class="doc-rendered" id="vennr-doc-${i}" style="display:block">${renderMarkdown(displayDoc(contrastrState, i))}</div>
+        <div class="doc-rendered" tabindex="0" role="region" aria-label="Text" id="vennr-doc-${i}" style="display:block">${renderMarkdown(displayDoc(contrastrState, i))}</div>
         <div class="not-reported-section" id="not-reported-${i}" style="display:none">
           <h3 class="not-reported-heading">Not Reported</h3>
           <div class="not-reported-content" id="not-reported-content-${i}"></div>
@@ -6314,7 +6328,9 @@ Respond with exactly ONE JSON object. No other text:
       for (const folder of sidebar.querySelectorAll(".vennr-folder")) {
         const key = folder.dataset.groupKey;
         const items = folder.querySelector(".vennr-folder-items");
-        if (contrastrState.sidebarExpanded.has(key)) {
+        const caret = folder.querySelector(".vennr-folder-caret"), open = contrastrState.sidebarExpanded.has(key);
+        if (caret) { caret.classList.toggle("expanded", open); caret.setAttribute("aria-expanded", open); }
+        if (open) {
           folder.classList.add("expanded");
           if (items) items.style.display = "";
         } else {
@@ -6433,10 +6449,10 @@ Respond with exactly ONE JSON object. No other text:
           const items = folder.querySelector(".vennr-folder-items");
           if (gk === firstResult.groupKey) {
             contrastrState.sidebarExpanded.add(gk);
-            if (caret) caret.classList.add("expanded");
+            if (caret) { caret.classList.add("expanded"); caret.setAttribute("aria-expanded", "true"); }
             if (items) items.style.display = "";
           } else {
-            if (caret) caret.classList.remove("expanded");
+            if (caret) { caret.classList.remove("expanded"); caret.setAttribute("aria-expanded", "false"); }
             if (items) items.style.display = "none";
           }
           updateFolderCheckboxState(folder);
@@ -6480,7 +6496,7 @@ Respond with exactly ONE JSON object. No other text:
       <div class="doc-panel" id="atomizr-panel">
         <div class="panel-header"><span class="panel-label">Document</span></div>
         <textarea id="atomizr-doc-input" class="doc-input" placeholder="Enter or paste markdown…" spellcheck="false"></textarea>
-        <div id="atomizr-doc-rendered" class="doc-rendered" style="display:none"></div>
+        <div id="atomizr-doc-rendered" class="doc-rendered" tabindex="0" role="region" aria-label="Text" style="display:none"></div>
       </div>
     `;
   }
@@ -6570,7 +6586,7 @@ Respond with exactly ONE JSON object. No other text:
     panelA.className = "vennr-doc-panel";
     panelA.innerHTML = `
       <div class="panel-header"><span class="panel-label">Document A — original</span>${panelCopyBtnHTML()}</div>
-      <div class="doc-rendered" id="vennr-doc-0" style="display:block">${renderMarkdown(atomizrState.doc)}</div>
+      <div class="doc-rendered" tabindex="0" role="region" aria-label="Text" id="vennr-doc-0" style="display:block">${renderMarkdown(atomizrState.doc)}</div>
     `;
     wirePanelCopy(panelA, atomizrState.doc);
     panelsContainer.appendChild(panelA);
@@ -6649,7 +6665,7 @@ Respond with exactly ONE JSON object. No other text:
         : `Level ${k + 1} — summarized (${count})`;
       panel.innerHTML =
         `<div class="panel-header"><span class="panel-label">${label}</span>${panelCopyBtnHTML()}</div>` +
-        `<div class="doc-rendered" id="atomizr-doc-${k + 1}" style="display:block"></div>`;
+        `<div class="doc-rendered" tabindex="0" role="region" aria-label="Text" id="atomizr-doc-${k + 1}" style="display:block"></div>`;
       // Copy = this level's sentences (main then meta), one per line.
       const levelText = tracks
         .flatMap((tr) => (grid[tr.key][k] || []).map((u) => nodes.get(u).sentence))
@@ -7287,7 +7303,7 @@ Respond with exactly ONE JSON object. No other text:
       <div class="doc-panel" id="deheadr-panel">
         <div class="panel-header"><span class="panel-label">Document</span></div>
         <textarea id="deheadr-doc-input" class="doc-input" placeholder="Enter or paste a document — headings, titles, page numbers, and other internally-facing scaffold will be stripped; the body prose is kept verbatim…" spellcheck="false"></textarea>
-        <div id="deheadr-doc-rendered" class="doc-rendered" style="display:none"></div>
+        <div id="deheadr-doc-rendered" class="doc-rendered" tabindex="0" role="region" aria-label="Text" style="display:none"></div>
       </div>
     `;
   }
@@ -7510,7 +7526,7 @@ Respond with exactly ONE JSON object. No other text:
     promptPanel.innerHTML = `
       <div class="panel-header"><span class="panel-label">Prompt (optional)</span></div>
       <textarea id="factcheckr-prompt-input" class="doc-input fc-prompt-input" placeholder="Optional — the prompt the document(s) responded to. Supplying it enables the two-phase check: internal errors first (prompt redacted), then response↔prompt pairing errors (misread prompt, mis-carried values)." spellcheck="false"></textarea>
-      <div id="factcheckr-prompt-rendered" class="doc-rendered" style="display:none"></div>
+      <div id="factcheckr-prompt-rendered" class="doc-rendered" tabindex="0" role="region" aria-label="Text" style="display:none"></div>
     `;
     container.appendChild(promptPanel);
 
@@ -7522,7 +7538,7 @@ Respond with exactly ONE JSON object. No other text:
       panel.innerHTML = `
         <div class="panel-header"><span class="panel-label">Document ${label}</span></div>
         <textarea id="factcheckr-input-${i}" class="doc-input" placeholder="Enter or paste a document to fact-check — only provable errors of commission are flagged; the default verdict is no error found…" spellcheck="false"></textarea>
-        <div id="factcheckr-rendered-${i}" class="doc-rendered" style="display:none"></div>
+        <div id="factcheckr-rendered-${i}" class="doc-rendered" tabindex="0" role="region" aria-label="Text" style="display:none"></div>
       `;
       container.appendChild(panel);
     }
@@ -7711,7 +7727,7 @@ Respond with exactly ONE JSON object. No other text:
         p.className = "doc-panel fc-doc-panel fc-prompt-result-panel";
         p.innerHTML = `
           <div class="panel-header"><span class="panel-label">Prompt (checked once — labels P-S#)</span></div>
-          <div class="doc-rendered" id="fc-doc-P">${renderMarkdown(promptText)}</div>
+          <div class="doc-rendered" tabindex="0" role="region" aria-label="Text" id="fc-doc-P">${renderMarkdown(promptText)}</div>
         `;
         panelsWrap.appendChild(p);
       }
@@ -7726,7 +7742,7 @@ Respond with exactly ONE JSON object. No other text:
       panel.className = "doc-panel fc-doc-panel";
       panel.innerHTML = `
         <div class="panel-header"><span class="panel-label">Document ${escHtml(doc.label)}</span></div>
-        <div class="doc-rendered" id="fc-doc-${escHtml(doc.label)}">${renderMarkdown(doc.text || "")}</div>
+        <div class="doc-rendered" tabindex="0" role="region" aria-label="Text" id="fc-doc-${escHtml(doc.label)}">${renderMarkdown(doc.text || "")}</div>
       `;
       grid.appendChild(panel);
     }
@@ -8110,7 +8126,7 @@ Respond with exactly ONE JSON object. No other text:
       <div class="doc-panel" id="dependr-panel">
         <div class="panel-header"><span class="panel-label">Document</span></div>
         <textarea id="dependr-doc-input" class="doc-input" placeholder="Enter or paste a document (or drop a PDF) — it will be chunked at the selected atomizr level and outlined by logical dependency: independent chunks become roots; each chunk hangs under the one it most depends on…" spellcheck="false"></textarea>
-        <div id="dependr-doc-rendered" class="doc-rendered" style="display:none"></div>
+        <div id="dependr-doc-rendered" class="doc-rendered" tabindex="0" role="region" aria-label="Text" style="display:none"></div>
       </div>
     `;
     if (dependrState.substrateReady && dependrState.doc) {
@@ -8201,7 +8217,7 @@ Respond with exactly ONE JSON object. No other text:
     panelA.className = "vennr-doc-panel";
     panelA.innerHTML = `
       <div class="panel-header"><span class="panel-label">Document — original</span>${panelCopyBtnHTML()}</div>
-      <div class="doc-rendered" id="vennr-doc-0" style="display:block">${renderMarkdown(dependrState.doc)}</div>
+      <div class="doc-rendered" tabindex="0" role="region" aria-label="Text" id="vennr-doc-0" style="display:block">${renderMarkdown(dependrState.doc)}</div>
     `;
     wirePanelCopy(panelA, dependrState.doc);
     panelsContainer.appendChild(panelA);
@@ -8303,7 +8319,7 @@ Respond with exactly ONE JSON object. No other text:
     panel.className = "vennr-doc-panel dependr-chunk-panel";
     panel.innerHTML =
       `<div class="panel-header"><span class="panel-label">Level ${dependrState.level} chunks (${chunks.length})</span>${panelCopyBtnHTML()}</div>` +
-      `<div class="doc-rendered" id="dependr-chunk-box" style="display:block"></div>`;
+      `<div class="doc-rendered" tabindex="0" role="region" aria-label="Text" id="dependr-chunk-box" style="display:block"></div>`;
     wirePanelCopy(panel, chunks.map((c) => c.id + ": " + c.sentence).join("\n"));
     container.appendChild(panel);
     const box = $("dependr-chunk-box");
@@ -9089,7 +9105,7 @@ Respond with exactly ONE JSON object. No other text:
         <div class="panel-header"><span class="panel-label">Input</span></div>
         <div id="cleanr-chip-area"></div>
         <textarea id="cleanr-doc-input" class="doc-input" placeholder="Paste text or markdown — or drag a PDF / .txt / .md file here" spellcheck="false"></textarea>
-        <div id="cleanr-doc-input-rendered" class="doc-rendered" style="display:none"></div>
+        <div id="cleanr-doc-input-rendered" class="doc-rendered" tabindex="0" role="region" aria-label="Text" style="display:none"></div>
         <div class="cleanr-drop-hint">Drag a PDF to attach it (extracted when you click Cleanr). Or paste / drop text.</div>
       </div>
     `;
@@ -10604,7 +10620,7 @@ Respond with exactly ONE JSON object. No other text:
         panel.style.display = st.showStack ? "" : "none";
         panel.innerHTML = `
         <div class="panel-header"><span class="panel-label">Document ${DOC_LABELS[i]} — ${layer.label}</span></div>
-        <div class="doc-rendered" id="prep-${layer.key}-${i}" style="display:block">${renderMarkdown(text)}</div>
+        <div class="doc-rendered" tabindex="0" role="region" aria-label="Text" id="prep-${layer.key}-${i}" style="display:block">${renderMarkdown(text)}</div>
       `;
         panelsContainer.appendChild(panel);
       }
@@ -10705,7 +10721,7 @@ Respond with exactly ONE JSON object. No other text:
       const label = `Questions — level ${i + 1}${i === 0 ? " · most granular" : ""} (${ids.length})`;
       panel.innerHTML =
         `<div class="panel-header"><span class="panel-label">${label}</span>${panelCopyBtnHTML()}</div>` +
-        `<div class="doc-rendered" style="display:block">` +
+        `<div class="doc-rendered" tabindex="0" role="region" aria-label="Text" style="display:block">` +
         ids.map((id) => {
           const n = questionrState.nodes[id];
           return `<div class="doc-line"><mark class="hilink-mark" data-hilink-id="${id}" style="background-color:${colorForHilink(id)}">${escHtml(n ? n.question : "")}</mark></div>`;
@@ -12656,7 +12672,7 @@ Respond with exactly ONE JSON object and no other text:
       <div class="doc-panel" id="transformr-panel">
         <div class="panel-header"><span class="panel-label">Document</span></div>
         <textarea id="transformr-doc-input" class="doc-input" placeholder="Enter or paste a document — a language model reads it in the browser and every token is coloured by how surprising it was. Predictable text fades into the background; hover any word for its rank, its surprisal in bits, and what the model would have written instead…" spellcheck="false"></textarea>
-        <div id="transformr-doc-rendered" class="doc-rendered" style="display:none"></div>
+        <div id="transformr-doc-rendered" class="doc-rendered" tabindex="0" role="region" aria-label="Text" style="display:none"></div>
       </div>
     `;
     if (transformrState.doc) {
@@ -13662,7 +13678,10 @@ Respond with exactly ONE JSON object and no other text:
     await handleOAuthCallback();
 
     // Show the opening tab's example on a fresh visit.
-    showExample(state.mode);
+    document.body.classList.add("opening");
+    const opened = () => document.body.classList.remove("opening");
+    setTimeout(opened, 1500);   // a slow line gets the empty tool meanwhile
+    showExample(state.mode).finally(opened);
   }
 
   if (document.readyState === "loading") {

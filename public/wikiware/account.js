@@ -14,8 +14,11 @@ const ACCOUNTS = {
 };
 /** For `gateway`, in both functions below: asks the subscriptions a person already has, through onebrowser, open-source software on a computer of their own. Bloomwinnow carries the
  *  questions to that computer, so the window that opens and its sign-in are Bloomwinnow's, and it says so there. A site that passes this posts through `through`. */
-const BLOOMWINNOW = { title: 'onebrowser', window: 'https://bloomwinnow.web.app/ask-for.html', lead: 'Subscribe to Gemini, Claude, ChatGPT, etc?', needs: 'Runs on a computer of your own',
+const BLOOMWINNOW = { title: 'onebrowser', window: 'https://bloomwinnow.web.app/ask-for.html', tab: 'https://bloomwinnow.firebaseapp.com/work-on.html', lead: 'Subscribe to Gemini, Claude, ChatGPT, etc?', needs: 'Runs on a computer of your own',
   icon: "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='5'%20fill='%23111'/%3E%3Crect%20x='5'%20y='6'%20width='22'%20height='20'%20rx='2.5'%20fill='none'%20stroke='%23fff'%20stroke-width='2'/%3E%3Cpath%20d='M5%2011.5h22M14%2016l2.5-1.5v8.5'%20fill='none'%20stroke='%23fff'%20stroke-width='2'/%3E%3C/svg%3E" };
+
+const TAB_MS = 60_000;    // free AI in the browser gets this long for a question with all it looks up
+const SLOW_MS = 25_000;   // after this long without an answer from the site's server, the browser asks as well
 
 /**
  * The gateway's own small window, which signs a person in, asks their subscriptions and hands the answer back. The sign-in stays in
@@ -155,7 +158,8 @@ function ownAccount({ label, copilot = null, free = true, gateway = null, back =
       if (state.signedIn) return {
         text: `Using ${who(state.provider).on}` + (typeof state.remaining === 'number' ? `, ${money(state.remaining)} left of the limit you set` : '')
           + (lastCost === null ? '.' : `. The last answer cost ${money(lastCost)}.`), button: free ? 'Go back to free AI' : 'Sign out' };
-      return { text: free ? 'Using free AI, which can be slow.' : 'This page has no AI of its own: it works with an account of yours.', button: 'Use your own AI, free or paid' };
+      return free ? { text: 'Using free AI, which can be unreliable.', button: 'Use your own.' }
+        : { text: 'This page has no AI of its own: it works with an account of yours.', button: 'Use your own AI, free or paid' };
     },
     /** At load: finishes a sign-in that is coming back, or sees whether an earlier one still holds. */
     async start() {
@@ -185,8 +189,29 @@ function ownAccount({ label, copilot = null, free = true, gateway = null, back =
     /**
      * Sends a question to the site's server with whatever pays for it: `send(more)` posts `more` along and gives back what the server said. On
      * their own subscriptions the server answers with a prompt, which goes to the gateway's window and comes back with the next post.
+     * `tab` (tab.js) does the same for free AI in the visitor's browser: when the server has no answer, its free calls for the day being used up
+     * for one, or when it takes long. The first answer counts.
      */
-    async through(send) {
+    async through(send, tab = null) {
+      if (!plans && !state.signedIn && tab?.ready) {
+        const far = send({});
+        let served = false, timer;
+        const near = new Promise((go) => { timer = setTimeout(go, SLOW_MS); far.catch(go); }).then(async () => {
+          const began = Date.now(), answers = [];
+          let kept = {}, by = '';
+          while (Date.now() - began < TAB_MS && !served) {
+            const data = await send({ plans: { answers, by, kept } });
+            if (typeof data?.ask !== 'string') return data;
+            const got = await tab.put(data.ask);
+            answers.push(got.text); kept = data.kept || {}; by = got.by;
+          }
+          throw new Error('no answer in time');
+        });
+        // Whichever has an answer first. When neither has one, what the server said counts.
+        const [data, good] = await Promise.any([far.then((data) => [data]), near.then((data) => [data, true])]).catch(() => far.finally(() => tab.over(false)));
+        served = true; clearTimeout(timer); tab.over(good);
+        return data;
+      }
       if (!plans) return send(state.signedIn ? { pass: await this.pass() } : {});
       const asker = plans, answers = [];
       let kept = {}, by = '';

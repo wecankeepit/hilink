@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>hilink</title>
   <script>
     // Before the first paint: "light", "dark" or "system" (the default).
     (function () {
@@ -29,18 +28,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=125">
+  <link rel="stylesheet" href="styles.css?v=126">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-</head>
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
+    <title>hilink: compare documents and see how their passages connect</title>
+    <meta name="description" content="Tools that take documents apart and compare them: links between passages, what texts share, how they contrast, and what each one claims." />
+  </head>
 <body>
 
   <!-- Header -->
   <header class="app-header">
     <div class="header-left">
-      <span class="logo">◈</span>
+      <h1 class="logo"><span aria-hidden="true">◈</span><span class="only-read">hilink</span></h1>
       <div class="mode-switcher ordering" id="mode-switcher">
         <button class="mode-btn active" id="mode-contrastr">contrastr</button>
         <button class="mode-btn" id="mode-vennr">vennr
@@ -124,7 +126,7 @@
           placeholder="Enter or paste markdown..."
           spellcheck="false"
         ></textarea>
-        <div id="doc1-rendered" class="doc-rendered" style="display:none"></div>
+        <div id="doc1-rendered" class="doc-rendered" tabindex="0" role="region" aria-label="First text" style="display:none"></div>
       </div>
 
       <!-- Document 2 -->
@@ -138,7 +140,7 @@
           placeholder="Enter or paste markdown..."
           spellcheck="false"
         ></textarea>
-        <div id="doc2-rendered" class="doc-rendered" style="display:none"></div>
+        <div id="doc2-rendered" class="doc-rendered" tabindex="0" role="region" aria-label="Second text" style="display:none"></div>
       </div>
     </div>
 
@@ -151,7 +153,7 @@
             <span id="model-display">select model</span>
             <span class="chevron">▾</span>
           </button>
-          <button id="api-settings-btn" class="api-settings-btn" title="API settings">⚙</button>
+          <button id="api-settings-btn" class="api-settings-btn" title="API settings" aria-label="API settings">⚙</button>
           <span id="transformr-local-note" class="transformr-only" style="display:none" title="transformr runs the model in your browser on WebGPU — no API key, no request to OpenRouter, and the document never leaves this machine.">runs locally — no API key</span>
           <select id="atomizr-track-select" class="atomizr-level-select atomizr-only" title="Which track(s) to atomize: the main flow, the reference appendix, or both" style="display:none">
             <option value="both" selected>main + meta</option>
@@ -348,7 +350,7 @@
       </div>
     </div>
 
-    <p id="ai-note" class="ai-note">Free AI can be slow, and the services behind it may keep what you send. <button type="button" id="ai-note-btn">Use your own AI, free or paid</button></p>
+    <p id="ai-note" class="ai-note">Using free AI, which can be unreliable. <button type="button" id="ai-note-btn">Use your own.</button> The services behind free AI may keep what you send.</p>
 
     <!-- Generation Status -->
     <div id="generation-status" class="generation-status" style="display:none">
@@ -364,7 +366,7 @@
     <!-- Hilinks Table -->
     <div id="hilinks-section" class="hilinks-section" style="display:none">
       <h2 class="section-title">hilinks</h2>
-      <div class="hilinks-table-wrap">
+      <div class="hilinks-table-wrap" tabindex="0" role="region" aria-label="All links">
         <table class="hilinks-table">
           <thead>
             <tr>
@@ -395,7 +397,7 @@
         <span id="tm-model-display">select model</span>
         <span class="chevron">▾</span>
       </button>
-      <button id="tm-settings-btn" class="api-settings-btn" title="API settings">⚙</button>
+      <button id="tm-settings-btn" class="api-settings-btn" title="API settings" aria-label="API settings">⚙</button>
     </div>
     <div class="tm-footer-actions">
       <button id="tm-load-btn" class="secondary-btn">Load source</button>
@@ -632,7 +634,7 @@
   <script src="transformr-core.js?v=1"></script>
   <script src="transformr-engines.js?v=1"></script>
   <script src="tab-order.js?v=1"></script>
-  <script src="wikiware/account.js?v=5"></script>
-  <script src="app.js?v=162"></script>
+  <script src="wikiware/account.js?v=6"></script>
+  <script src="app.js?v=165"></script>
 </body>
 </html>
