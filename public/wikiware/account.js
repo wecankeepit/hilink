@@ -1,3 +1,4 @@
+/* eslint-disable */
 /**
  * account.js: an AI account of the visitor's own, in the browser: the sign-in and the window that offers it. accounts.js is its
  * other half, on the server. Signing in at OpenRouter or GitHub gives the site's server a key to ask models with, on the
@@ -158,7 +159,7 @@ function ownAccount({ label, copilot = null, free = true, gateway = null, back =
       if (state.signedIn) return {
         text: `Using ${who(state.provider).on}` + (typeof state.remaining === 'number' ? `, ${money(state.remaining)} left of the limit you set` : '')
           + (lastCost === null ? '.' : `. The last answer cost ${money(lastCost)}.`), button: free ? 'Go back to free AI' : 'Sign out' };
-      return free ? { text: 'Using free AI, which can be unreliable.', button: 'Use your own.' }
+      return free ? { text: 'Using free AI, which can be unreliable.', button: 'Use your own AI here' }
         : { text: 'This page has no AI of its own: it works with an account of yours.', button: 'Use your own AI, free or paid' };
     },
     /** At load: finishes a sign-in that is coming back, or sees whether an earlier one still holds. */
@@ -299,3 +300,5 @@ function accountWindow({ copilot = null, gateway = null, free = true, pick }) {
     host,
   };
 }
+
+export { ownAccount, accountWindow, BLOOMWINNOW };

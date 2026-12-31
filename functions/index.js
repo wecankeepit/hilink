@@ -1008,4 +1008,12 @@ exports.askModel = onRequest(
   ai.withVisitorAi((req, res) => ai.askModel(req, res, sendWithHeartbeat))
 );
 
+/** The box at the foot of the page (wikiware/site.js): a wish or question about the site, or a part of a visit. Its sign-ins are ownAccount's. */
+const box = require("./wikiware/site");
+exports.wikiware = onRequest(box.options, (req, res) => {
+  const admin = require("firebase-admin");
+  if (!admin.apps.length) admin.initializeApp();
+  return box.handler(req, res);
+});
+
 exports.ownAccount = onRequest({ timeoutSeconds: 60, ...ai.OPTIONS, memory: "256MiB" }, ai.ownAccount);

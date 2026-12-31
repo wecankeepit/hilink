@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=126">
+  <link rel="stylesheet" href="styles.css?v=129">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -114,7 +114,7 @@
   <main class="main-content">
 
     <!-- Document Panels -->
-    <div class="doc-panels" id="doc-panels">
+    <div class="doc-panels" id="doc-panels" data-private>
       <!-- Document 1 -->
       <div class="doc-panel" id="panel-1">
         <div class="panel-header">
@@ -350,7 +350,7 @@
       </div>
     </div>
 
-    <p id="ai-note" class="ai-note">Using free AI, which can be unreliable. <button type="button" id="ai-note-btn">Use your own.</button> The services behind free AI may keep what you send.</p>
+    <p id="ai-note" class="ai-note">Using free AI, which can be unreliable. <button type="button" id="ai-note-btn">Use your own AI here</button> or <button type="button" id="clone-btn" title="Copy: Clone https://github.com/wecankeepit/hilink and help me run it">clone to elsewhere<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg></button><span id="clone-said" role="status"></span>. The services behind free AI may keep what you send.</p>
 
     <!-- Generation Status -->
     <div id="generation-status" class="generation-status" style="display:none">
@@ -364,7 +364,7 @@
     </div>
 
     <!-- Hilinks Table -->
-    <div id="hilinks-section" class="hilinks-section" style="display:none">
+    <div id="hilinks-section" data-private class="hilinks-section" style="display:none">
       <h2 class="section-title">hilinks</h2>
       <div class="hilinks-table-wrap" tabindex="0" role="region" aria-label="All links">
         <table class="hilinks-table">
@@ -385,7 +385,7 @@
     </div>
 
     <!-- Vennr Layout (sidebar + panels) -->
-    <div id="vennr-layout" class="vennr-layout" style="display:none"></div>
+    <div id="vennr-layout" data-private class="vennr-layout" style="display:none"></div>
 
   </main>
 
@@ -615,6 +615,7 @@
       </div>
 
       <div class="settings-footer">
+        <a href="https://wecankeepit.org/privacy.html" target="_blank" rel="noopener" style="margin-right:auto;align-self:center;color:var(--text-muted);font-size:13px">Privacy</a>
         <button id="settings-save-btn" class="primary-btn">Save</button>
       </div>
     </div>
@@ -634,7 +635,9 @@
   <script src="transformr-core.js?v=1"></script>
   <script src="transformr-engines.js?v=1"></script>
   <script src="tab-order.js?v=1"></script>
-  <script src="wikiware/account.js?v=6"></script>
-  <script src="app.js?v=165"></script>
+  <script type="module">import * as account from "./wikiware/account.js"; Object.assign(window, account);</script>
+  <script defer src="app.js?v=168"></script>
+  <script type="module" src="box.js?v=1"></script>
+  <script type="module">import { tally } from "./wikiware/tally.js"; tally(); import { visited } from "./wikiware/visited.js"; visited("hilink", ["your-project-id.web.app"]);</script>
 </body>
 </html>

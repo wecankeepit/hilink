@@ -95,7 +95,7 @@ async function answer(who, body, parts = {}) {
       const no = await count(who.address);
       if (no) return refusal(no.status, no.message);
       const log = (line) => console.log("[ai] free", JSON.stringify(line));
-      got = await freeAsker({ signIn, zone: who.zone, first: free.CAREFUL_FIRST, deadline, log })(prompt, readerFor(body, prompt));
+      got = await freeAsker({ signIn, zone: who.zone, first: free.CAREFUL, deadline, log })(prompt, readerFor(body, prompt));
     }
     if (got.by) who.by?.add(got.by);
     return reply(200, { model: got.by, choices: [{ message: { role: "assistant", content: got.text }, finish_reason: "stop" }] });

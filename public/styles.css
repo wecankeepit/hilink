@@ -344,6 +344,24 @@ body {
   text-decoration: underline;
   cursor: pointer;
 }
+.ai-note #clone-btn {
+  color: inherit;
+  text-decoration: none;
+}
+.ai-note #clone-btn:hover {
+  color: var(--text);
+}
+.ai-note svg {
+  width: 13px;
+  height: 13px;
+  margin-left: 5px;
+  vertical-align: -2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 wikiware-signin {
   --signin-bg: var(--surface);
   --signin-ink: var(--text);
@@ -957,6 +975,7 @@ wikiware-signin {
 /* ── Hilink Highlights ────────────────────────────────────────────── */
 
 mark.hilink-mark {
+  touch-action: manipulation; /* a double tap opens the link, it does not zoom */
   color: inherit;   /* the browser's own default is black */
   border-radius: 2px;
   padding: 1px 0;
@@ -1364,7 +1383,7 @@ body.vennr-active .main-content {
   position: fixed;
   left: 0;
   top: 52px;
-  bottom: 0;
+  bottom: var(--wikiware-room, 0px);
   width: 280px;
   background: var(--surface);
   border-right: 1px solid var(--border);
@@ -2132,7 +2151,7 @@ textarea.cleanr-body {
 
 .questionr-choice-bar {
   position: fixed;
-  bottom: 0;
+  bottom: var(--wikiware-room, 0px);
   left: 0;
   right: 0;
   display: flex;
@@ -2287,7 +2306,7 @@ textarea.cleanr-body {
 .treemappr-ssi-panel {
   position: fixed;
   right: 16px;
-  bottom: 64px;
+  bottom: calc(64px + var(--wikiware-room, 0px));
   width: 520px;
   max-width: calc(100vw - 32px);
   background: var(--surface);
@@ -2448,7 +2467,7 @@ textarea.cleanr-body {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: var(--wikiware-room, 0px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2474,7 +2493,7 @@ textarea.cleanr-body {
 }
 body.treemappr-active .main-content { padding-bottom: 64px; }
 /* Keep the sidebar clear of the fixed footer so its bottom rows aren't hidden. */
-body.treemappr-active .vennr-sidebar { bottom: 56px; }
+body.treemappr-active .vennr-sidebar { bottom: calc(56px + var(--wikiware-room, 0px)); }
 
 .treemappr-panels { flex: 1 1 auto; min-width: 0; }
 .treemappr-maps { position: relative; }
@@ -2958,3 +2977,7 @@ mark.dependr-sec-underline {
   .cleanr-linked > * { min-width: 0; }
   .cleanr-boxes { grid-template-columns: minmax(0, 1fr) !important; }   /* set in app.js, four beside each other */
 }
+
+/* The end of the page, where the wikiware box's answers stand, clears this bar too. */
+body:has(.questionr-choice-bar) .main-content { padding-bottom: 72px; }
+@media (max-width: 768px) { body.treemappr-active .main-content { padding-bottom: 140px; } }   /* the bar has two rows of buttons there */

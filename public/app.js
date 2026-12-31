@@ -1403,11 +1403,50 @@ If no genuine connection remains:
     },
   });
 
+  function leaveAccount() {
+    if (state.apiKey) {
+      if (!confirm("Disconnect from OpenRouter and go back to free AI?")) return;
+      state.apiKey = "";
+      state.oauthConnected = false;
+      saveState();
+      updateAuthUI();
+    } else if (confirm(ownPlan.plans ? "Close onebrowser's window and go back to free AI?" : "Sign out of GitHub Copilot and go back to free AI?")) ownPlan.signOut();
+  }
+
+  // The same account for the wikiware box at the foot of the page (box.js). It sets `changed`.
+  const boxAi = {
+    changed: null,
+    get on() { return !!state.apiKey || ownPlan.on; },
+    get busy() { return ownPlan.busy; },
+    get line() { return state.apiKey ? { text: "Using your OpenRouter account.", button: "Go back to free AI" } : ownPlan.line; },
+    choose(typed) { boxDraft = typed; accountChoices.open(); },
+    signOut: leaveAccount,
+    lost() { if (!state.apiKey) ownPlan.lost(); },
+    spent(cost) { if (!state.apiKey) ownPlan.spent(cost); },
+    // An OpenRouter key stays in this browser, so the page asks: the server writes each prompt and gets the answer.
+    async through(send, near) {
+      if (!state.apiKey) return ownPlan.plans ? inTurn(() => ownPlan.through(send)) : ownPlan.through(send, near);
+      if (!state.selectedModel) { openModelSelector(); throw new Error("Choose a model first. Your words are still here."); }
+      const answers = [];
+      let kept = {};
+      for (;;) {
+        const data = await send({ plans: { answers, by: state.selectedModel, kept } });
+        if (!data || typeof data.ask !== "string") return data;
+        answers.push(await callOpenRouter(data.ask, null, { json: false }));
+        kept = data.kept || {};
+      }
+    },
+  };
+  let boxDraft = "";
+  window.hilinkAi = boxAi;
+
   // The sign-in page replaces this one: what was typed comes back afterwards.
+  const BOX_DRAFT_KEY = "hilink-box-draft";
   const DRAFT_KEY = "hilink-draft";
   const DRAFT_COUNTS = { vennr: "vennr-n-select", questionr: "questionr-n-select", factcheckr: "factcheckr-n-select" };
 
   function keepDraft() {
+    try { if (boxDraft) sessionStorage.setItem(BOX_DRAFT_KEY, boxDraft); } catch (_) { /* not kept */ }
     if (exampleShown.has(state.mode) || !inputsHaveText()) return;
     const texts = [...document.querySelectorAll("#doc-panels textarea")].map((t) => [t.id, t.value]);
     const count = DRAFT_COUNTS[state.mode] ? $(DRAFT_COUNTS[state.mode]).value : null;
@@ -1934,16 +1973,24 @@ If no genuine connection remains:
     }
   }
 
+  let lastTap = { id: null, at: 0 };
+
   function onMarkClick(e) {
     e.stopPropagation();
     const el = e.currentTarget;
     const hilinkId = String(el.dataset.hilinkId);
     toggleHilinkVisibility(hilinkId);
+    // Not every touch browser turns two quick taps into a double-click, so count them here.
+    if (!matchMedia("(hover: none)").matches) return;
+    const again = lastTap.id === hilinkId && e.timeStamp - lastTap.at < 400;
+    lastTap = again ? { id: null, at: 0 } : { id: hilinkId, at: e.timeStamp };
+    if (again) showTooltipForMark(el);
   }
 
   function onMarkDblClick(e) {
     e.preventDefault();
     e.stopPropagation();
+    if (matchMedia("(hover: none)").matches) return; // onMarkClick counts the taps
     const el = e.currentTarget;
     showTooltipForMark(el);
   }
@@ -2142,6 +2189,7 @@ If no genuine connection remains:
     btn.title = ownPlan.plans && !state.apiKey ? ownPlan.line.text : own ? `AI runs on your ${own} account` : "AI is free here. Click to use an account of yours";
     $("ai-note").style.display = own || state.mode === "transformr" ? "none" : "";
     updateModelDisplay();
+    boxAi.changed?.();
   }
 
   function updateModelDisplay() {
@@ -6203,7 +6251,11 @@ Respond with exactly ONE JSON object. No other text:
   }
 
   function showExampleBanner(mode) {
-    exampleBannerEl().textContent = EXAMPLES[mode].banner;
+    // On a touch screen the same steps are taps.
+    const words = EXAMPLES[mode].banner;
+    exampleBannerEl().textContent = matchMedia("(hover: none) and (pointer: coarse)").matches
+      ? words.replace("Click a row", "Tap a row").replace("double-click a", "double-tap a").replace("Hover over a", "Tap a")
+      : words;
   }
 
   // After a Reset, a way back to the example.
@@ -12746,7 +12798,7 @@ Respond with exactly ONE JSON object and no other text:
         // tokens; they carry surprisal but nothing to paint.
         if (p[1] > p[0]) {
           html += `<span class="tr-span" style="${transformrSpanStyle(inten[i] || 0, view.ramp)}" ` +
-            `title="${escHtml(transformrTitle(p, i))}">${escHtml(text.slice(p[0], p[1]))}</span>`;
+            `title="${escHtml(transformrTitle(p, i)).replace(/"/g, "&quot;")}">${escHtml(text.slice(p[0], p[1]))}</span>`;
         }
         cursor = Math.max(cursor, p[1]);
       });
@@ -12775,6 +12827,23 @@ Respond with exactly ONE JSON object and no other text:
             `${i === 0 ? "least surprising" : i === 4 ? "most surprising" : "\u2014"}</span>`).join("")) +
       (dev.device === "wasm" ? `<span class="tr-warn"> · running on WASM (no WebGPU) — slow</span>` : "");
   }
+
+  // A touch screen shows no title on hover, so there a tap shows it beside the word.
+  document.addEventListener("click", (e) => {
+    document.querySelectorAll(".tr-tip").forEach((el) => el.remove());
+    if (!matchMedia("(hover: none)").matches) return;
+    const word = e.target.closest?.("#transformr-doc .tr-span[title]");
+    if (!word) return;
+    const tip = document.createElement("div");
+    tip.className = "hilink-tooltip tr-tip";
+    tip.setAttribute("role", "status");
+    tip.textContent = word.title;
+    document.body.appendChild(tip);
+    const at = word.getBoundingClientRect(), size = tip.getBoundingClientRect();
+    const below = at.bottom + 8;
+    tip.style.top = (below + size.height > innerHeight - 16 ? at.top - size.height - 8 : below) + "px";
+    tip.style.left = Math.max(8, Math.min(at.left, innerWidth - size.width - 16)) + "px";
+  });
 
   function rebuildTransformrView() {
     buildTransformrLayout();
@@ -13252,18 +13321,8 @@ Respond with exactly ONE JSON object and no other text:
     });
 
     on("auth-status-btn", "click", () => {
-      if (state.apiKey) {
-        if (confirm("Disconnect from OpenRouter and go back to free AI?")) {
-          state.apiKey = "";
-          state.oauthConnected = false;
-          saveState();
-          updateAuthUI();
-        }
-      } else if (ownPlan.on) {
-        if (confirm(ownPlan.plans ? "Close onebrowser's window and go back to free AI?" : "Sign out of GitHub Copilot and go back to free AI?")) ownPlan.signOut();
-      } else {
-        accountChoices.open();
-      }
+      if (boxAi.on) leaveAccount();
+      else { boxDraft = ""; accountChoices.open(); }
     });
 
     on("auth-close", "click", () => {
@@ -13319,6 +13378,14 @@ Respond with exactly ONE JSON object and no other text:
 
     on("oauth-login-btn", "click", () => { keepDraft(); startOAuthLogin(); });
     on("ai-note-btn", "click", () => accountChoices.open());
+    let cloneSaid = 0;
+    on("clone-btn", "click", async () => {
+      const line = $("clone-btn").title.replace("Copy: ", "");
+      const copied = await navigator.clipboard.writeText(line).then(() => true, () => false);
+      $("clone-said").textContent = copied ? " (copied, paste it into any coding agent)" : ` (${line})`;
+      clearTimeout(cloneSaid);
+      if (copied) cloneSaid = setTimeout(() => { $("clone-said").textContent = ""; }, 4000);
+    });
     on("paste-key-btn", "click", () => {
       closeOverlay("settings-overlay");
       openKeyWindow("What you run here then goes to your account, on the model you choose.");

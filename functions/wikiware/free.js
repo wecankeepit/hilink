@@ -24,12 +24,12 @@ const LOOK_EVERY_MS = 2_000;
 /* Catalog ids measured not to answer in time. The catalog marks every free model as reasoning, so it cannot tell these
    apart; only a run can. nemotron-3.5-super-vl: 2026-12-22, two sources, each still reasoning with no answer text after 90 s. */
 const AVOID = ["nvidia/nemotron-3.5-super-vl:free"];
-/* First for a short request, from a comparison on 23 December 2026 (a filter button: written in under 10 seconds, the first working
-   each time it answered whole, the second in one of three). Any that leaves the free catalog drops out, and the catalog's own order follows. */
-const QUICK_FIRST = ["google/gemini-3.5-flash-lite", "upstage/solar-mini-4-5", "google/gemini-3.8-flash"];
-/* First when the request takes judgment, such as comparing a long page with another. On 24 December 2026, with a long
-   list, the flash models chose better than the two quick ones, in about 30 seconds against 15. */
-const CAREFUL_FIRST = ["google/gemini-3.8-flash", "google/gemini-3-flash-preview", "google/gemini-3.5-flash-lite", "upstage/solar-mini-4-5"];
+/* How to order the models for a request. No names stand here: the catalog knows how good each model is and how often it really answered in the
+   last 7 days, and is made anew every night. A list of names from December 2026 still put one first after 40 of its 42 calls had failed. */
+/** A short request, such as a change of looks: a model that is proven and fast. The best one may give only 20 answers a day to all sites together, and those are kept for CAREFUL. */
+const QUICK = "quick";
+/** The request takes judgment, such as comparing a long page with another: the catalog's own order. */
+const CAREFUL = "careful";
 
 /** Time zones of the EEA, the UK and Switzerland, where Google's free models may not serve visitors. Every Europe/ zone counts; the others are parts of the EEA. */
 const EEA_ZONE = /^(Europe\/|Atlantic\/(Reykjavik|Canary|Madeira|Azores)|Arctic\/Longyearbyen|Asia\/(Nicosia|Famagusta)|Africa\/Ceuta|America\/(Cayenne|Martinique|Guadeloupe|Marigot)|Indian\/(Reunion|Mayotte))/;
@@ -63,12 +63,35 @@ function fits(m) {
         (src.tpm == null || src.tpm >= MIN_TOKENS_A_MINUTE));
 }
 
-/** Catalog ids to ask for, best first: the preferred ones that fit, then the catalog's own order.
+/** How often a model answered lately, with three good answers given in advance, as the catalog counts it. */
+const answerRate = ({ live }) => ((live?.okAnswers || 0) + 3) / ((live?.okAnswers || 0) + (live?.errors || 0) + 3);
+/** A model's worth to a visitor, as the catalog sorts by it: how good it is, times how often it answers. */
+const worth = (m) => (typeof m.iq === "number" ? 0.5 + Math.min(m.iq, 100) / 100 : 0.4) * answerRate(m);
+
+const SCARCE_A_DAY = 100;
+/** Whether a model gives only a few answers a day, wherever it is free. */
+const scarce = (m) => (m.sources || []).filter((s) => s.free).every((s) => s.rpd < SCARCE_A_DAY);
+/** A model's worth when it has to be quick. A failed ask is time a visitor waits, so failures count twice, and a model with few answers so far has yet to prove itself.
+    `medianAnswerS` is how many seconds its good answers took; until the catalog says so, 15. */
+function quickWorth(m) {
+    const { okAnswers = 0, errors = 0, medianAnswerS = 15 } = m.live || {};
+    return worth(m) / answerRate(m) * (okAnswers / (okAnswers + errors + 3)) ** 2 * 30 / (30 + medianAnswerS);
+}
+
+/** Models in the order for a request, QUICK or CAREFUL. One that gave no answer in the last days comes after all that did. */
+function inOrder(models, how) {
+    const answered = (m) => Number(m.live?.okAnswers > 0);
+    return [...models].sort((a, b) => answered(b) - answered(a) ||
+        (how === QUICK ? Number(scarce(a)) - Number(scarce(b)) || quickWorth(b) - quickWorth(a) : 0) || worth(b) - worth(a));
+}
+
+/** Catalog ids to ask for, best first. `first`: QUICK, CAREFUL, or names that go before the catalog's own order.
     `needs`: what the attached files ask of a model, in the catalog's words ("image", "file" for a PDF). */
-function choose(models, preferred, avoid = AVOID, needs = []) {
-    const fit = (models || []).filter(fits).filter((m) => needs.every((n) => Array.isArray(m.in) && m.in.includes(n))).map((m) => m.id).filter((id) => !avoid.includes(id));
-    const first = (preferred || []).filter((id) => fit.includes(id));
-    return [...first, ...fit.filter((id) => !first.includes(id))].slice(0, OFFERED);
+function choose(models, first, avoid = AVOID, needs = []) {
+    const fit = (models || []).filter(fits).filter((m) => !avoid.includes(m.id) && needs.every((n) => Array.isArray(m.in) && m.in.includes(n)));
+    const ids = (typeof first === "string" ? inOrder(fit, first) : fit).map((m) => m.id);
+    const named = Array.isArray(first) ? first.filter((id) => ids.includes(id)) : [];
+    return [...named, ...ids.filter((id) => !named.includes(id))].slice(0, OFFERED);
 }
 
 let kept = null;
@@ -145,7 +168,7 @@ async function workTicket({ address, origin = (GATEWAY && GATEWAY.origin) || SIT
  * can't follow, is not asked again by the same asker. Without `models`, the gateway's catalog is asked for them.
  * `zone` is the visitor's time zone, as their browser names it: some free sources don't serve Europe, and the gateway leaves them out when told.
  */
-function asker({ signIn, models, zone, first = QUICK_FIRST, origin = SITE.address, deadline = Date.now() + 200_000, log = () => {}, fetch: get = fetch, every = LOOK_EVERY_MS }) {
+function asker({ signIn, models, zone, first = QUICK, origin = SITE.address, deadline = Date.now() + 200_000, log = () => {}, fetch: get = fetch, every = LOOK_EVERY_MS }) {
     const { projectId } = GATEWAY.web;
     const documents = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents`;
     let left = null;
@@ -196,7 +219,8 @@ function asker({ signIn, models, zone, first = QUICK_FIRST, origin = SITE.addres
             .filter((e) => e.step === "respond" && !e.error && !e.errorKind && typeof e.response?.text === "string" && e.response.text.trim())
             .sort((a, b) => Number(b.seq || 0) - Number(a.seq || 0))[0];
         if (!answer) throw new Error(String(state.error || events.find((e) => e.error)?.error || "no text").slice(0, 200));
-        return answer.response.text;
+        // The gateway asks the next model by itself when this one refuses or is over its limit
+        return { text: answer.response.text, by: answer.to?.entry || model };
     }
 
     return async function ask(prompt, read = (text) => text) {
@@ -207,10 +231,10 @@ function asker({ signIn, models, zone, first = QUICK_FIRST, origin = SITE.addres
             if (time < 10_000) break;
             const began = Date.now();
             try {
-                const text = await run(model, prompt, time);
+                const { text, by } = await run(model, prompt, time);
                 const value = read(text);
-                log({ model, ms: Date.now() - began, ok: true });
-                return { text, by: model, cost: null, value };
+                log({ model, ...(by === model ? {} : { by }), ms: Date.now() - began, ok: true });
+                return { text, by, cost: null, value };
             } catch (error) {
                 log({ model, ms: Date.now() - began, ok: false, error: error.message });
                 if (error instanceof UsedUp) throw error;
@@ -221,4 +245,4 @@ function asker({ signIn, models, zone, first = QUICK_FIRST, origin = SITE.addres
     };
 }
 
-module.exports = { choose, catalog, member, asker, siteKey, workTicket, fromFirestore, EEA_ZONE, AVOID, QUICK_FIRST, CAREFUL_FIRST, UsedUp };
+module.exports = { choose, catalog, member, asker, siteKey, workTicket, fromFirestore, EEA_ZONE, AVOID, QUICK, CAREFUL, UsedUp };
